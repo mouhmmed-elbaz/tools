@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الفواتير والمخزون</title>
+<style>
+body{font-family:Tahoma,Arial,sans-serif;margin:0;background:#f3f5f9;color:#222}
+header{background:#14532d;color:#fff;padding:14px;text-align:center}
+nav{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:8px;background:#fff;border-bottom:1px solid #ddd}
+nav button{padding:8px 12px;border:1px solid #14532d;background:#fff;color:#14532d;border-radius:6px;cursor:pointer;font-size:14px}
+nav button.on{background:#14532d;color:#fff}
+main{max-width:900px;margin:12px auto;padding:0 10px}
+section{display:none;background:#fff;padding:14px;border-radius:10px;box-shadow:0 1px 4px #0002}
+section.on{display:block}
+input,select{padding:7px;font-size:14px;margin:2px;box-sizing:border-box}
+table{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px}
+th,td{border:1px solid #ddd;padding:6px;text-align:right}th{background:#eef3ee}
+button.a{padding:7px 14px;background:#14532d;color:#fff;border:0;border-radius:6px;cursor:pointer;margin:2px}
+button.d{background:#b71c1c}
+.low{background:#fff3cd}.warn{background:#fff3cd;padding:8px;border-radius:6px;margin:8px 0}
+.row{display:flex;flex-wrap:wrap;align-items:center}
+#printArea{display:none}
+@media print{body>*:not(#printArea){display:none!important}#printArea{display:block!important;padding:20px}}
+</style></head><body>
+<header><h2 style="margin:0">الفواتير والمخزون والمبيعات</h2><small>البيانات تُحفظ في متصفحك فقط. خُذ نسخة احتياطية بانتظام.</small></header>
+<nav id="nav"></nav>
+<main>
+<section id="s_dash"><h3>لوحة التحكم</h3><div id="dash"></div></section>
+<section id="s_prod"><h3>المنتجات</h3>
+<div class="row"><input id="pn" placeholder="اسم المنتج"><input id="pc" type="number" step="any" placeholder="سعر التكلفة"><input id="pp" type="number" step="any" placeholder="سعر البيع"><input id="ps" type="number" step="any" placeholder="الكمية"><input id="pl" type="number" step="any" placeholder="حد التنبيه" value="5"><button class="a" id="pAdd">حفظ</button></div>
+<div id="lowBox"></div><table id="pt"></table></section>
+<section id="s_cust"><h3>العملاء</h3>
+<div class="row"><input id="cn" placeholder="اسم العميل"><input id="cph" placeholder="الهاتف"><button class="a" id="cAdd">إضافة</button></div><table id="ct"></table></section>
+<section id="s_inv"><h3>فاتورة جديدة</h3>
+<div class="row"><select id="iCust"></select><select id="iProd"></select><input id="iQty" type="number" step="any" value="1" style="width:80px"><button class="a" id="iAddLine">أضف بند</button></div>
+<div class="row"><label>خصم <input id="iDisc" type="number" step="any" value="0" style="width:80px"></label></div>
+<table id="lines"></table><div id="tot"></div>
+<button class="a" id="iSave">حفظ الفاتورة وخصم المخزون</button><div id="iMsg"></div>
+<h3>الفواتير السابقة</h3><table id="it"></table></section>
+<section id="s_exp"><h3>المصروفات</h3>
+<div class="row"><input id="ed" type="date"><input id="en" placeholder="البيان"><input id="ea" type="number" step="any" placeholder="المبلغ"><button class="a" id="eAdd">إضافة</button></div><table id="et"></table></section>
+<section id="s_rep"><h3>تقارير المبيعات</h3>
+<div class="row"><select id="rType"><option value="day">يومي</option><option value="month">شهري</option></select><button class="a" id="rGo">عرض</button></div><table id="rt"></table></section>
+<section id="s_set"><h3>الإعدادات والنسخ الاحتياطي</h3>
+<div class="row"><label>العملة <input id="sCur" style="width:80px"></label><label>الضريبة % <input id="sTax" type="number" step="any" style="width:80px"></label><label>اسم النشاط <input id="sBiz"></label><button class="a" id="sSave">حفظ</button></div>
+<hr><button class="a" id="bkDl">تحميل نسخة احتياطية (JSON)</button> <label class="a" style="display:inline-block;padding:7px 14px;background:#555;color:#fff;border-radius:6px;cursor:pointer">استعادة نسخة<input type="file" id="bkUp" accept=".json" style="display:none"></label>
+<hr><button class="a" id="exInv">تصدير الفواتير CSV</button><button class="a" id="exProd">تصدير المنتجات CSV</button><button class="a" id="exExp">تصدير المصروفات CSV</button><button class="a d" id="wipe">مسح كل البيانات</button></section>
+</main>
+<div id="printArea"></div>
+<script>
+const KEY='inv_app_v1';
+const blank=()=>({settings:{cur:'ج.م',tax:14,biz:'نشاطي'},products:[],customers:[],invoices:[],expenses:[],seq:1,pid:1,cid:1});
+let DB=blank();
+let store={getItem(){return null},setItem(){}};try{if(window.localStorage){window.localStorage.setItem('_t','1');store=window.localStorage}}catch(e){}
+function load(){try{const s=store.getItem(KEY);if(s)DB=Object.assign(blank(),JSON.parse(s))}catch(e){}}
+function save(){store.setItem(KEY,JSON.stringify(DB))}
+const r2=n=>Math.round((n+Number.EPSILON)*100)/100;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// ---- core logic ----
+function addProduct(db,{name,cost,price,qty,low}){name=(name||'').trim();if(!name)throw new Error('اسم المنتج مطلوب');
+ cost=+cost||0;price=+price;qty=+qty||0;if(!(price>=0)||isNaN(price))throw new Error('سعر البيع غير صحيح');
+ const ex=db.products.find(p=>p.name===name);if(ex){Object.assign(ex,{cost,price,qty,low:+low||0});return ex}
+ const p={id:db.pid++,name,cost,price,qty,low:+low||0};db.products.push(p);return p}
+function calcInvoice(lines,discount,taxPct){const sub=r2(lines.reduce((s,l)=>s+l.qty*l.price,0));const d=Math.min(r2(+discount||0),sub);
+ const taxable=r2(sub-d),tax=r2(taxable*(+taxPct||0)/100),total=r2(taxable+tax);
+ const cost=r2(lines.reduce((s,l)=>s+l.qty*l.cost,0));
+ // profit excludes tax (tax is not income); discount reduces revenue
+ return{sub,discount:d,tax,total,cost,profit:r2(taxable-cost)}}
+function createInvoice(db,{custId,lines,discount,date}){if(!lines.length)throw new Error('الفاتورة فارغة');
+ const need={};for(const l of lines){need[l.pid]=(need[l.pid]||0)+l.qty}
+ for(const pid in need){const p=db.products.find(x=>x.id==pid);if(!p)throw new Error('منتج غير موجود');if(need[pid]>p.qty)throw new Error('المخزون غير كاف: '+p.name+' (المتاح '+p.qty+')')}
+ const full=lines.map(l=>{const p=db.products.find(x=>x.id==l.pid);return{pid:p.id,name:p.name,qty:+l.qty,price:p.price,cost:p.cost}});
+ const c=calcInvoice(full,discount,db.settings.tax);
+ for(const pid in need){db.products.find(x=>x.id==pid).qty-=need[pid]}
+ const cust=db.customers.find(x=>x.id==custId);
+ const inv={no:db.seq++,date:date||new Date().toISOString().slice(0,10),cust:cust?cust.name:'عميل نقدي',lines:full,taxPct:db.settings.tax,cur:db.settings.cur,...c};
+ db.invoices.push(inv);return inv}
+function lowStock(db){return db.products.filter(p=>p.qty<=p.low)}
+function report(db,type){const m={};const k=d=>type==='month'?d.slice(0,7):d;
+ for(const i of db.invoices){const o=m[k(i.date)]||(m[k(i.date)]={n:0,sales:0,profit:0,exp:0});o.n++;o.sales=r2(o.sales+i.total);o.profit=r2(o.profit+i.profit)}
+ for(const e of db.expenses){const o=m[k(e.date)]||(m[k(e.date)]={n:0,sales:0,profit:0,exp:0});o.exp=r2(o.exp+e.amount)}
+ return Object.keys(m).sort().reverse().map(d=>({period:d,...m[d],net:r2(m[d].profit-m[d].exp)}))}
+function csv(rows){return '\ufeff'+rows.map(r=>r.map(c=>{c=String(c??'');return /[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(',')).join('\n')}
+if(typeof window!=='undefined'){window.__core={addProduct,calcInvoice,createInvoice,lowStock,report,csv,blank}}
+// ---- UI ----
+if(typeof document!=='undefined'){
+const $=id=>document.getElementById(id);
+const tabs=[['dash','الرئيسية'],['prod','المنتجات'],['cust','العملاء'],['inv','الفواتير'],['exp','المصروفات'],['rep','التقارير'],['set','الإعدادات']];
+tabs.forEach(([k,t])=>{const b=document.createElement('button');b.textContent=t;b.dataset.t=k;b.onclick=()=>show(k);$('nav').appendChild(b)});
+function show(k){tabs.forEach(([x])=>$('s_'+x).classList.toggle('on',x===k));[...$('nav').children].forEach(b=>b.classList.toggle('on',b.dataset.t===k));render()}
+let cart=[];const cur=()=>' '+DB.settings.cur;
+function render(){
+ const today=new Date().toISOString().slice(0,10);const rt=report(DB,'day').find(x=>x.period===today)||{sales:0,profit:0,n:0,exp:0};
+ const low=lowStock(DB);
+ $('dash').innerHTML='<p>مبيعات اليوم: <b>'+rt.sales+cur()+'</b> ('+rt.n+' فاتورة) | ربح اليوم: <b>'+rt.profit+cur()+'</b></p><p>عدد المنتجات: '+DB.products.length+' | العملاء: '+DB.customers.length+' | الفواتير: '+DB.invoices.length+'</p>'+(low.length?'<div class="warn">⚠️ مخزون منخفض: '+low.map(p=>esc(p.name)+' ('+p.qty+')').join('، ')+'</div>':'');
+ $('lowBox').innerHTML=low.length?'<div class="warn">⚠️ مخزون منخفض: '+low.map(p=>esc(p.name)+' ('+p.qty+')').join('، ')+'</div>':'';
+ $('pt').innerHTML='<tr><th>المنتج</th><th>التكلفة</th><th>البيع</th><th>الكمية</th><th>حد التنبيه</th><th></th></tr>'+DB.products.map(p=>'<tr class="'+(p.qty<=p.low?'low':'')+'"><td>'+esc(p.name)+'</td><td>'+p.cost+'</td><td>'+p.price+'</td><td>'+p.qty+'</td><td>'+p.low+'</td><td><button class="a d" onclick="delP('+p.id+')">حذف</button></td></tr>').join('');
+ $('ct').innerHTML='<tr><th>الاسم</th><th>الهاتف</th><th></th></tr>'+DB.customers.map(c=>'<tr><td>'+esc(c.name)+'</td><td>'+esc(c.phone||'')+'</td><td><button class="a d" onclick="delC('+c.id+')">حذف</button></td></tr>').join('');
+ $('iCust').innerHTML='<option value="">عميل نقدي</option>'+DB.customers.map(c=>'<option value="'+c.id+'">'+esc(c.name)+'</option>').join('');
+ $('iProd').innerHTML=DB.products.map(p=>'<option value="'+p.id+'">'+esc(p.name)+' ('+p.qty+' متاح)</option>').join('');
+ renderCart();
+ $('it').innerHTML='<tr><th>#</th><th>التاريخ</th><th>العميل</th><th>الإجمالي</th><th></th></tr>'+DB.invoices.slice().reverse().map(i=>'<tr><td>'+i.no+'</td><td>'+i.date+'</td><td>'+esc(i.cust)+'</td><td>'+i.total+' '+esc(i.cur)+'</td><td><button class="a" onclick="printInv('+i.no+')">طباعة</button></td></tr>').join('');
+ $('et').innerHTML='<tr><th>التاريخ</th><th>البيان</th><th>المبلغ</th><th></th></tr>'+DB.expenses.map((e,ix)=>'<tr><td>'+e.date+'</td><td>'+esc(e.name)+'</td><td>'+e.amount+'</td><td><button class="a d" onclick="delE('+ix+')">حذف</button></td></tr>').join('');
+ $('sCur').value=DB.settings.cur;$('sTax').value=DB.settings.tax;$('sBiz').value=DB.settings.biz;
+}
+function renderCart(){const lines=cart.map(l=>{const p=DB.products.find(x=>x.id==l.pid);return p?{pid:p.id,name:p.name,qty:l.qty,price:p.price,cost:p.cost}:null}).filter(Boolean);
+ $('lines').innerHTML='<tr><th>المنتج</th><th>الكمية</th><th>السعر</th><th>المجموع</th><th></th></tr>'+lines.map((l,i)=>'<tr><td>'+esc(l.name)+'</td><td>'+l.qty+'</td><td>'+l.price+'</td><td>'+r2(l.qty*l.price)+'</td><td><button class="a d" onclick="cart.splice('+i+',1);renderCart()">✕</button></td></tr>').join('');
+ const c=calcInvoice(lines,$('iDisc').value,DB.settings.tax);$('tot').innerHTML='المجموع: '+c.sub+' | الخصم: '+c.discount+' | الضريبة ('+DB.settings.tax+'%): '+c.tax+' | <b>الإجمالي: '+c.total+cur()+'</b> | الربح: '+c.profit}
+window.cart=cart;window.renderCart=renderCart;
+window.delP=id=>{if(confirm('حذف المنتج؟')){DB.products=DB.products.filter(p=>p.id!==id);save();render()}};
+window.delC=id=>{DB.customers=DB.customers.filter(p=>p.id!==id);save();render()};
+window.delE=i=>{DB.expenses.splice(i,1);save();render()};
+window.printInv=no=>{const i=DB.invoices.find(x=>x.no===no);$('printArea').innerHTML='<h2>'+esc(DB.settings.biz)+'</h2><h3>فاتورة رقم '+i.no+'</h3><p>التاريخ: '+i.date+' | العميل: '+esc(i.cust)+'</p><table><tr><th>المنتج</th><th>الكمية</th><th>السعر</th><th>المجموع</th></tr>'+i.lines.map(l=>'<tr><td>'+esc(l.name)+'</td><td>'+l.qty+'</td><td>'+l.price+'</td><td>'+r2(l.qty*l.price)+'</td></tr>').join('')+'</table><p>المجموع: '+i.sub+' | الخصم: '+i.discount+' | الضريبة ('+i.taxPct+'%): '+i.tax+'</p><h3>الإجمالي: '+i.total+' '+esc(i.cur)+'</h3>';window.print()};
+const A=(id,f)=>$(id).onclick=()=>{try{f()}catch(e){alert(e.message)}};
+A('pAdd',()=>{addProduct(DB,{name:$('pn').value,cost:$('pc').value,price:$('pp').value,qty:$('ps').value,low:$('pl').value});save();['pn','pc','pp','ps'].forEach(i=>$(i).value='');render()});
+A('cAdd',()=>{const n=$('cn').value.trim();if(!n)throw new Error('الاسم مطلوب');DB.customers.push({id:DB.cid++,name:n,phone:$('cph').value});$('cn').value=$('cph').value='';save();render()});
+A('iAddLine',()=>{const q=+$('iQty').value;if(!(q>0))throw new Error('كمية غير صحيحة');if(!$('iProd').value)throw new Error('أضف منتجات أولًا');cart.push({pid:+$('iProd').value,qty:q});renderCart()});
+$('iDisc').oninput=renderCart;
+A('iSave',()=>{const inv=createInvoice(DB,{custId:$('iCust').value,lines:cart,discount:$('iDisc').value});cart.length=0;$('iDisc').value=0;save();render();$('iMsg').textContent='تم حفظ الفاتورة رقم '+inv.no+' بإجمالي '+inv.total});
+A('eAdd',()=>{const a=+$('ea').value;if(!(a>0))throw new Error('مبلغ غير صحيح');DB.expenses.push({date:$('ed').value||new Date().toISOString().slice(0,10),name:$('en').value,amount:a});$('en').value=$('ea').value='';save();render()});
+A('rGo',()=>{$('rt').innerHTML='<tr><th>الفترة</th><th>الفواتير</th><th>المبيعات</th><th>الربح</th><th>المصروفات</th><th>الصافي</th></tr>'+report(DB,$('rType').value).map(r=>'<tr><td>'+r.period+'</td><td>'+r.n+'</td><td>'+r.sales+'</td><td>'+r.profit+'</td><td>'+r.exp+'</td><td>'+r.net+'</td></tr>').join('')});
+A('sSave',()=>{DB.settings={cur:$('sCur').value||'ج.م',tax:+$('sTax').value||0,biz:$('sBiz').value||'نشاطي'};save();render()});
+function dl(text,name,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove()}
+A('bkDl',()=>dl(JSON.stringify(DB),'backup-'+new Date().toISOString().slice(0,10)+'.json','application/json'));
+$('bkUp').onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());if(!d.products||!d.invoices)throw new Error('ملف غير صالح');DB=Object.assign(blank(),d);save();render();alert('تمت الاستعادة')}catch(x){alert(x.message)}};
+A('exInv',()=>dl(csv([['رقم','التاريخ','العميل','المجموع','الخصم','الضريبة','الإجمالي','الربح']].concat(DB.invoices.map(i=>[i.no,i.date,i.cust,i.sub,i.discount,i.tax,i.total,i.profit]))),'invoices.csv','text/csv'));
+A('exProd',()=>dl(csv([['المنتج','التكلفة','البيع','الكمية','حد التنبيه']].concat(DB.products.map(p=>[p.name,p.cost,p.price,p.qty,p.low]))),'products.csv','text/csv'));
+A('exExp',()=>dl(csv([['التاريخ','البيان','المبلغ']].concat(DB.expenses.map(e=>[e.date,e.name,e.amount]))),'expenses.csv','text/csv'));
+A('wipe',()=>{if(confirm('سيتم مسح كل البيانات. متأكد؟')){DB=blank();save();render()}});
+load();show('dash');
+}
+</script></body></html>
