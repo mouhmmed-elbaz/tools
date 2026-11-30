@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>محرر الصور</title>
+<style>
+body{font-family:Tahoma,Arial,sans-serif;margin:0;background:#f3f5f9;color:#222}
+header{background:#006064;color:#fff;padding:14px;text-align:center}
+main{max-width:760px;margin:12px auto;padding:14px;background:#fff;border-radius:10px;box-shadow:0 1px 4px #0002}
+label{display:block;margin:10px 0 4px;font-weight:bold;font-size:14px}input,select{padding:7px;font-size:14px;box-sizing:border-box;width:100%}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+button{margin:8px 4px 0 0;padding:10px 18px;background:#006064;color:#fff;border:0;border-radius:6px;font-size:15px;cursor:pointer}
+canvas{max-width:100%;border:1px solid #ddd;margin-top:10px}.hint{font-size:13px;color:#666}
+#list{font-size:13px;color:#444}
+</style></head><body><header><h2 style="margin:0">محرر الصور المجاني</h2><small>كل شيء داخل متصفحك. الصور لا تُرفع لأي مكان</small></header>
+<main>
+<input type="file" id="files" accept="image/*" multiple><div id="list" class="hint">اختر صورة أو أكثر. الإعدادات تُطبق على كل الصور.</div>
+<div class="g">
+<div><label>العرض (بكسل، فارغ = كما هو)</label><input id="w" type="number" min="1"></div>
+<div><label>الارتفاع (فارغ = تناسب تلقائي)</label><input id="h" type="number" min="1"></div>
+<div><label>قص إلى نسبة</label><select id="crop"><option value="">بدون قص</option><option value="1">1:1 مربع</option><option value="1.7778">16:9</option><option value="1.3333">4:3</option><option value="0.75">3:4</option><option value="0.5625">9:16</option></select></div>
+<div><label>الصيغة</label><select id="fmt"><option value="image/jpeg">JPG</option><option value="image/png">PNG</option><option value="image/webp">WEBP</option></select></div>
+<div><label>الجودة % (JPG/WEBP)</label><input id="q" type="number" min="1" max="100" value="80"></div>
+<div><label>السطوع %</label><input id="br" type="number" value="100"></div>
+<div><label>التباين %</label><input id="ct" type="number" value="100"></div>
+<div><label>علامة مائية (نص)</label><input id="wm"></div>
+<div><label>موضع العلامة</label><select id="wp"><option value="br">أسفل يمين</option><option value="bl">أسفل يسار</option><option value="c">المنتصف</option><option value="tr">أعلى يمين</option><option value="tl">أعلى يسار</option></select></div>
+</div>
+<canvas id="cv" width="10" height="10" style="display:none"></canvas><div class="hint" id="info"></div>
+<button id="prev">معاينة أول صورة</button><button id="go">معالجة وتحميل الكل</button><div id="msg"></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);let files=[];
+function loadImg(f){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error('تعذر قراءة '+f.name));i.src=URL.createObjectURL(f)})}
+function settings(){return{w:+$('w').value||0,h:+$('h').value||0,crop:+$('crop').value||0,fmt:$('fmt').value,q:Math.min(100,Math.max(1,+$('q').value||80))/100,br:+$('br').value||100,ct:+$('ct').value||100,wm:$('wm').value,wp:$('wp').value}}
+function process(img,s,canvas){let sx=0,sy=0,sw=img.naturalWidth||img.width,sh=img.naturalHeight||img.height;
+ if(s.crop){const cur=sw/sh;if(cur>s.crop){const nw=sh*s.crop;sx=(sw-nw)/2;sw=nw}else{const nh=sw/s.crop;sy=(sh-nh)/2;sh=nh}}
+ let tw=sw,th=sh;if(s.w&&s.h){tw=s.w;th=s.h}else if(s.w){tw=s.w;th=Math.round(sh*s.w/sw)}else if(s.h){th=s.h;tw=Math.round(sw*s.h/sh)}
+ tw=Math.max(1,Math.round(tw));th=Math.max(1,Math.round(th));canvas.width=tw;canvas.height=th;const g=canvas.getContext('2d');
+ if(s.fmt==='image/jpeg'){g.fillStyle='#fff';g.fillRect(0,0,tw,th)}
+ g.filter='brightness('+s.br+'%) contrast('+s.ct+'%)';g.drawImage(img,sx,sy,sw,sh,0,0,tw,th);g.filter='none';
+ if(s.wm){const fs=Math.max(14,Math.round(tw/25));g.font='bold '+fs+'px Tahoma,Arial';g.textBaseline='middle';const m=g.measureText(s.wm).width,p=fs;
+  let x=s.wp.includes('l')?p:s.wp.includes('r')?tw-m-p:(tw-m)/2,y=s.wp.startsWith('t')?p+fs/2:s.wp.startsWith('b')?th-p-fs/2:th/2;if(s.wp==='c'){x=(tw-m)/2}
+  g.lineWidth=fs/6;g.strokeStyle='rgba(0,0,0,.6)';g.strokeText(s.wm,x,y);g.fillStyle='rgba(255,255,255,.9)';g.fillText(s.wm,x,y)}
+ return canvas}
+const ext={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'};
+function toBlob(c,s){return new Promise(r=>c.toBlob(r,s.fmt,s.q))}
+function dl(b,n){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;document.body.appendChild(a);a.click();a.remove()}
+$('files').onchange=e=>{files=[...e.target.files];$('list').textContent=files.length+' صورة: '+files.map(f=>f.name+' ('+Math.round(f.size/1024)+' KB)').join('، ')};
+$('prev').onclick=async()=>{try{if(!files.length)throw new Error('اختر صورة');const img=await loadImg(files[0]),c=$('cv');process(img,settings(),c);c.style.display='block';const b=await toBlob(c,settings());$('info').textContent='الناتج: '+c.width+'×'+c.height+' | الحجم التقريبي '+Math.round(b.size/1024)+' KB (الأصلي '+Math.round(files[0].size/1024)+' KB)'}catch(e){$('msg').textContent=e.message}};
+$('go').onclick=async()=>{try{if(!files.length)throw new Error('اختر صورة');const s=settings();let n=0;for(const f of files){const img=await loadImg(f),c=document.createElement('canvas');process(img,s,c);dl(await toBlob(c,s),f.name.replace(/\.[^.]+$/,'')+'-edited.'+ext[s.fmt]);n++;await new Promise(r=>setTimeout(r,350))}$('msg').textContent='تم تجهيز '+n+' صورة (قد يطلب المتصفح السماح بتحميلات متعددة)'}catch(e){$('msg').textContent=e.message}};
+window.__core={process,settings,toBlob,loadImg};
+</script></body></html>
