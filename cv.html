@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>منشئ السيرة الذاتية</title>
+<style>
+*{box-sizing:border-box}body{font-family:Tahoma,Arial,sans-serif;margin:0;background:#eef1f6;color:#222}
+header{background:#263238;color:#fff;padding:12px;text-align:center}
+.wrap{display:flex;flex-wrap:wrap;gap:12px;padding:12px;align-items:flex-start}
+#ed{flex:1 1 340px;background:#fff;padding:12px;border-radius:10px;max-width:520px}
+#pv{flex:1 1 420px}
+h4{margin:14px 0 4px}label{display:block;font-size:13px;margin:6px 0 2px;font-weight:bold}
+input,textarea,select{width:100%;padding:6px;font-size:14px;font-family:inherit}
+button{margin:4px 4px 0 0;padding:8px 14px;background:#263238;color:#fff;border:0;border-radius:6px;cursor:pointer;font-size:14px}button.x{background:#b71c1c;padding:4px 8px}
+.blk{border:1px dashed #bbb;padding:8px;margin:6px 0;border-radius:6px}.g2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#paper{background:#fff;width:100%;max-width:794px;min-height:600px;padding:36px;box-shadow:0 1px 6px #0003;line-height:1.5;font-size:14px}
+#paper h1{margin:0;font-size:28px}#paper h2{font-size:15px;text-transform:uppercase;border-bottom:2px solid var(--c);color:var(--c);margin:16px 0 6px;padding-bottom:2px}
+#paper .t{color:var(--c);font-size:16px;margin:2px 0}#paper .ct{font-size:13px;color:#444;margin:6px 0}
+#paper .it{margin:6px 0}#paper .hd{display:flex;justify-content:space-between;font-weight:bold;gap:8px}#paper .sub{color:#555}#paper p{margin:2px 0;white-space:pre-line}
+#paper.modern h1{color:var(--c)}#paper.modern h2{border:0;background:var(--c);color:#fff;padding:3px 8px}
+#paper.compact{font-size:12px;padding:24px}#paper.compact h1{font-size:22px}#paper.compact h2{margin:10px 0 4px}
+@media print{body{background:#fff}header,#ed{display:none!important}.wrap{padding:0;display:block}#paper{box-shadow:none;max-width:none;padding:0}@page{margin:15mm}}
+</style></head><body>
+<header><h3 style="margin:0">منشئ السيرة الذاتية</h3><small>عربي وإنجليزي. قوالب بسيطة متوافقة مع أنظمة ATS. البيانات تُحفظ في متصفحك</small></header>
+<div class="wrap"><div id="ed">
+<div class="g2"><div><label>لغة السيرة</label><select id="lang"><option value="ar">العربية</option><option value="en">English</option></select></div><div><label>القالب</label><select id="tpl"><option value="classic">كلاسيكي</option><option value="modern">عصري</option><option value="compact">مدمج</option></select></div>
+<div><label>اللون</label><input type="color" id="color" value="#1565c0"></div><div><label>الخط</label><select id="font"><option value="Tahoma,Arial,sans-serif">Tahoma</option><option value="Arial,sans-serif">Arial</option><option value="Georgia,serif">Georgia</option><option value="'Times New Roman',serif">Times</option><option value="'Courier New',monospace">Courier</option></select></div>
+<div><label>حجم الخط</label><select id="fsz"><option value="13">صغير</option><option value="14" selected>متوسط</option><option value="16">كبير</option></select></div></div>
+<h4>البيانات الشخصية</h4>
+<label>الاسم</label><input id="name"><label>المسمى الوظيفي</label><input id="title"><div class="g2"><div><label>البريد</label><input id="email"></div><div><label>الهاتف</label><input id="phone"></div></div><label>المدينة / البلد</label><input id="loc"><label>روابط (LinkedIn وغيره)</label><input id="links">
+<label>نبذة مختصرة</label><textarea id="summary" rows="3"></textarea>
+<h4>الخبرات</h4><div id="exps"></div><button id="addExp">+ خبرة</button>
+<h4>التعليم</h4><div id="edus"></div><button id="addEdu">+ تعليم</button>
+<label>المهارات (افصل بفاصلة)</label><input id="skills"><label>اللغات (افصل بفاصلة)</label><input id="langs">
+<hr><button id="pdf">تحميل PDF</button><button id="bk">حفظ نسخة JSON</button><label style="display:inline-block;background:#555;color:#fff;padding:8px 14px;border-radius:6px;cursor:pointer;font-weight:normal">فتح نسخة<input type="file" id="up" accept=".json" style="display:none"></label><button id="clr" class="x">مسح</button>
+<p style="font-size:12px;color:#666">زر PDF يفتح نافذة الطباعة. اختر "حفظ كملف PDF". النص يبقى قابلًا للنسخ والقراءة بواسطة ATS.</p>
+</div><div id="pv"><div id="paper"></div></div></div>
+<script>
+const KEY='cv_app_v1';const L={ar:{sum:'نبذة',exp:'الخبرات',edu:'التعليم',sk:'المهارات',lg:'اللغات',dir:'rtl'},en:{sum:'Summary',exp:'Experience',edu:'Education',sk:'Skills',lg:'Languages',dir:'ltr'}};
+const blank=()=>({lang:'ar',tpl:'classic',color:'#1565c0',font:'Tahoma,Arial,sans-serif',fsz:'14',name:'',title:'',email:'',phone:'',loc:'',links:'',summary:'',exps:[],edus:[],skills:'',langs:''});
+let D=blank();const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hexOk=c=>/^#[0-9a-fA-F]{6}$/.test(c)?c:'#1565c0';
+function renderCV(d){const l=L[d.lang]||L.ar;const list=s=>String(s||'').split(/[,،]/).map(x=>x.trim()).filter(Boolean);
+ const ct=[d.email,d.phone,d.loc,d.links].filter(Boolean).map(esc).join(' | ');
+ const it=(a,b,c,x)=>'<div class="it"><div class="hd"><span>'+esc(a)+'</span><span>'+esc(c)+'</span></div>'+(b?'<div class="sub">'+esc(b)+'</div>':'')+(x?'<p>'+esc(x)+'</p>':'')+'</div>';
+ let h='<h1>'+esc(d.name||(d.lang==='ar'?'الاسم':'Your Name'))+'</h1>'+(d.title?'<div class="t">'+esc(d.title)+'</div>':'')+(ct?'<div class="ct">'+ct+'</div>':'');
+ if(d.summary)h+='<h2>'+l.sum+'</h2><p>'+esc(d.summary)+'</p>';
+ const ex=d.exps.filter(e=>e.role||e.company);if(ex.length)h+='<h2>'+l.exp+'</h2>'+ex.map(e=>it(e.role,e.company,e.period,e.details)).join('');
+ const ed=d.edus.filter(e=>e.degree||e.school);if(ed.length)h+='<h2>'+l.edu+'</h2>'+ed.map(e=>it(e.degree,e.school,e.period,'')).join('');
+ if(list(d.skills).length)h+='<h2>'+l.sk+'</h2><p>'+list(d.skills).map(esc).join(' • ')+'</p>';
+ if(list(d.langs).length)h+='<h2>'+l.lg+'</h2><p>'+list(d.langs).map(esc).join(' • ')+'</p>';
+ return h}
+if(typeof window!=='undefined')window.__core={renderCV,blank};
+if(typeof document!=='undefined'){
+const $=id=>document.getElementById(id);let store={getItem(){return null},setItem(){}};try{if(window.localStorage){localStorage.setItem('_t','1');store=localStorage}}catch(e){}
+const simple=['lang','tpl','color','font','fsz','name','title','email','phone','loc','links','summary','skills','langs'];
+const map={loc:'loc'};
+try{const s=store.getItem(KEY);if(s)D=Object.assign(blank(),JSON.parse(s))}catch(e){}
+function blocks(id,arr,fields,ph){$(id).innerHTML='';arr.forEach((o,i)=>{const b=document.createElement('div');b.className='blk';fields.forEach(([k,lab,ta])=>{const w=document.createElement('div');w.innerHTML='<label>'+lab+'</label>'+(ta?'<textarea rows="3"></textarea>':'<input>');const inp=w.lastChild;inp.value=o[k]||'';inp.oninput=()=>{o[k]=inp.value;upd()};b.appendChild(w)});const x=document.createElement('button');x.className='x';x.textContent='حذف';x.onclick=()=>{arr.splice(i,1);fill();upd()};b.appendChild(x);$(id).appendChild(b)})}
+function fill(){simple.forEach(k=>{$(k).value=D[k]});blocks('exps',D.exps,[['role','المسمى'],['company','الشركة'],['period','الفترة'],['details','التفاصيل',1]]);blocks('edus',D.edus,[['degree','الشهادة'],['school','الجهة'],['period','الفترة']])}
+function upd(){const p=$('paper');p.className=D.tpl;p.dir=L[D.lang].dir;p.style.setProperty('--c',hexOk(D.color));p.style.fontFamily=D.font;p.style.fontSize=D.fsz+'px';p.innerHTML=renderCV(D);try{store.setItem(KEY,JSON.stringify(D))}catch(e){}}
+simple.forEach(k=>$(k).addEventListener('input',()=>{D[k]=$(k).value;upd()}));
+$('addExp').onclick=()=>{D.exps.push({});fill();upd()};$('addEdu').onclick=()=>{D.edus.push({});fill();upd()};
+$('pdf').onclick=()=>{document.title=(D.name||'CV')+' - CV';window.print()};
+$('bk').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D)],{type:'application/json'}));a.download='cv-data.json';document.body.appendChild(a);a.click();a.remove()};
+$('up').onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());if(!('exps' in d))throw 0;D=Object.assign(blank(),d);fill();upd()}catch(x){alert('ملف غير صالح')}};
+$('clr').onclick=()=>{if(confirm('مسح كل البيانات؟')){D=blank();fill();upd()}};
+fill();upd()}
+</script></body></html>
