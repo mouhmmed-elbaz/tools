@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>إدارة العملاء CRM</title>
+<style>
+body{font-family:Tahoma,Arial,sans-serif;margin:0;background:#f3f5f9;color:#222}
+header{background:#6a1b9a;color:#fff;padding:14px;text-align:center}
+nav{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:8px;background:#fff;border-bottom:1px solid #ddd}
+nav button{padding:8px 12px;border:1px solid #6a1b9a;background:#fff;color:#6a1b9a;border-radius:6px;cursor:pointer}nav button.on{background:#6a1b9a;color:#fff}
+main{max-width:900px;margin:12px auto;padding:0 10px}section{display:none;background:#fff;padding:14px;border-radius:10px;box-shadow:0 1px 4px #0002}section.on{display:block}
+input,select,textarea{padding:7px;font-size:14px;margin:2px;box-sizing:border-box;max-width:100%}textarea{width:100%}
+table{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px}th,td{border:1px solid #ddd;padding:6px;text-align:right}th{background:#f0e6f6}
+button.a{padding:7px 14px;background:#6a1b9a;color:#fff;border:0;border-radius:6px;cursor:pointer;margin:2px}button.d{background:#b71c1c}button.s{padding:3px 8px;font-size:12px}
+.row{display:flex;flex-wrap:wrap;align-items:center}.cards{display:flex;flex-wrap:wrap;gap:8px}.card{flex:1 1 140px;background:#f0e6f6;border-radius:8px;padding:10px;text-align:center}.card b{display:block;font-size:22px;color:#6a1b9a}
+.late{background:#ffebee}.tag{display:inline-block;padding:2px 8px;border-radius:10px;background:#e1bee7;font-size:12px}
+#lock{position:fixed;inset:0;background:#6a1b9a;color:#fff;display:none;align-items:center;justify-content:center;flex-direction:column;z-index:9}
+.note{border-right:3px solid #6a1b9a;padding:4px 8px;margin:4px 0;background:#faf5fc;font-size:13px}
+</style></head><body>
+<div id="lock"><h2>🔒 إدارة العملاء</h2><input id="pinIn" type="password" placeholder="الرقم السري"><button class="a" style="background:#fff;color:#6a1b9a" id="pinGo">دخول</button><div id="pinErr"></div></div>
+<header><h2 style="margin:0">إدارة العملاء CRM</h2><small>البيانات تُحفظ في متصفحك فقط ولا تُرسل لأي مكان. خُذ نسخة احتياطية بانتظام</small></header>
+<nav id="nav"></nav>
+<main>
+<section id="s_dash"><h3>لوحة التحكم</h3><div class="cards" id="cards"></div><h3>المتابعات المتأخرة والقادمة</h3><table id="fuDash"></table><h3>العملاء حسب المرحلة</h3><table id="stageTbl"></table></section>
+<section id="s_cust"><h3>العملاء</h3>
+<div class="row"><input id="q" placeholder="بحث بالاسم / الهاتف / الشركة"><select id="fStage"></select><button class="a" id="addBtn">+ عميل جديد</button></div>
+<div id="form" style="display:none;background:#faf5fc;padding:8px;border-radius:8px;margin:6px 0"><input type="hidden" id="cId"><div class="row"><input id="cName" placeholder="الاسم *"><input id="cPhone" placeholder="الهاتف"><input id="cMail" placeholder="البريد"><input id="cCo" placeholder="الشركة"><select id="cStage"></select></div><button class="a" id="cSave">حفظ</button><button class="a d" id="cCancel">إلغاء</button></div>
+<table id="ct"></table>
+<div id="detail"></div></section>
+<section id="s_ord"><h3>الطلبات</h3><div class="row"><select id="oCust"></select><input id="oTitle" placeholder="وصف الطلب"><input id="oAmt" type="number" step="any" placeholder="المبلغ"><input id="oDate" type="date"><select id="oSt"><option>جديد</option><option>قيد التنفيذ</option><option>تم التسليم</option><option>ملغي</option></select><button class="a" id="oAdd">إضافة</button></div><table id="ot"></table></section>
+<section id="s_fu"><h3>مواعيد المتابعة</h3><div class="row"><select id="fCust"></select><input id="fDate" type="date"><input id="fText" placeholder="المطلوب"><button class="a" id="fAdd">إضافة</button></div><table id="ft"></table></section>
+<section id="s_set"><h3>تصدير ونسخ احتياطي</h3>
+<button class="a" id="xCust">تصدير العملاء CSV</button><button class="a" id="xOrd">تصدير الطلبات CSV</button><button class="a" id="xJson">نسخة احتياطية JSON</button>
+<p>استرجاع نسخة احتياطية (يستبدل البيانات الحالية): <input type="file" id="imp" accept=".json"></p>
+<h3>حماية البيانات</h3><p style="font-size:13px">الرقم السري يقفل الشاشة فقط ولا يشفر البيانات. البيانات في متصفح جهازك فقط، فلا تستخدم الأداة على جهاز مشترك، وخُذ نسخة احتياطية وخزنها بأمان.</p>
+<div class="row"><input id="pinNew" type="password" placeholder="رقم سري جديد"><button class="a" id="pinSet">تفعيل</button><button class="a d" id="pinOff">إلغاء القفل</button></div><div id="pinMsg"></div>
+<p><button class="a d" id="wipe">مسح كل البيانات</button></p></section>
+</main>
+<script>
+var STAGES=["جديد","تواصل","عرض سعر","تفاوض","مكسوب","خسارة"];
+var KEY="crm_v1",PK="crm_pin";
+var D;function load(){try{D=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!D||!D.c)D={c:[],o:[],f:[],n:1}}
+function save(){localStorage.setItem(KEY,JSON.stringify(D))}
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function today(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function cname(id){var c=D.c.filter(function(x){return x.id==id})[0];return c?c.name:"(محذوف)"}
+function opts(sel,arr,all){var pv=sel.value;sel.innerHTML=(all?'<option value="">'+all+'</option>':'')+arr.map(function(a){return'<option value="'+esc(a[0])+'">'+esc(a[1])+'</option>'}).join("");if(pv&&[].some.call(sel.options,function(o){return o.value==pv}))sel.value=pv}
+var tabs=[["dash","لوحة التحكم"],["cust","العملاء"],["ord","الطلبات"],["fu","المتابعات"],["set","نسخ احتياطي وحماية"]];
+$("nav").innerHTML=tabs.map(function(t){return'<button data-t="'+t[0]+'">'+t[1]+'</button>'}).join("");
+function show(t){tabs.forEach(function(x){$("s_"+x[0]).classList.toggle("on",x[0]==t)});[].forEach.call($("nav").children,function(b){b.classList.toggle("on",b.dataset.t==t)});render()}
+$("nav").onclick=function(e){if(e.target.dataset.t)show(e.target.dataset.t)};
+function fmt(n){return (Math.round(n*100)/100).toLocaleString("en-US")}
+function render(){
+ var sA=STAGES.map(function(s){return[s,s]});
+ opts($("fStage"),sA,"كل المراحل");opts($("cStage"),sA);
+ var cs=D.c.map(function(c){return[c.id,c.name]});opts($("oCust"),cs);opts($("fCust"),cs);
+ // dashboard
+ var t=today(),open=D.f.filter(function(f){return!f.done}),late=open.filter(function(f){return f.date<t});
+ var won=D.c.filter(function(c){return c.stage=="مكسوب"}).length,lost=D.c.filter(function(c){return c.stage=="خسارة"}).length;
+ var rev=D.o.filter(function(o){return o.st!="ملغي"}).reduce(function(a,o){return a+(+o.amt||0)},0);
+ var conv=(won+lost)?Math.round(won*100/(won+lost)):0;
+ $("cards").innerHTML=[["العملاء",D.c.length],["الطلبات",D.o.length],["إجمالي الطلبات",fmt(rev)],["نسبة الإغلاق",conv+"%"],["متابعات متأخرة",late.length]].map(function(x){return'<div class="card">'+x[0]+'<b>'+x[1]+'</b></div>'}).join("");
+ var fs=open.slice().sort(function(a,b){return a.date<b.date?-1:1}).slice(0,8);
+ $("fuDash").innerHTML="<tr><th>التاريخ</th><th>العميل</th><th>المطلوب</th></tr>"+(fs.map(function(f){return'<tr class="'+(f.date<t?"late":"")+'"><td>'+esc(f.date)+'</td><td>'+esc(cname(f.cid))+'</td><td>'+esc(f.text)+'</td></tr>'}).join("")||'<tr><td colspan=3>لا توجد متابعات</td></tr>');
+ $("stageTbl").innerHTML="<tr><th>المرحلة</th><th>العدد</th></tr>"+STAGES.map(function(s){return'<tr><td>'+s+'</td><td>'+D.c.filter(function(c){return c.stage==s}).length+'</td></tr>'}).join("");
+ // customers
+ var q=$("q").value.trim().toLowerCase(),fs2=$("fStage").value;
+ var list=D.c.filter(function(c){return(!fs2||c.stage==fs2)&&(!q||[c.name,c.phone,c.mail,c.co].join(" ").toLowerCase().indexOf(q)>=0)});
+ $("ct").innerHTML="<tr><th>الاسم</th><th>الهاتف</th><th>الشركة</th><th>المرحلة</th><th></th></tr>"+(list.map(function(c){return'<tr><td>'+esc(c.name)+'</td><td>'+esc(c.phone)+'</td><td>'+esc(c.co)+'</td><td><span class="tag">'+esc(c.stage)+'</span></td><td><button class="a s" data-act="view" data-id="'+c.id+'">فتح</button><button class="a s" data-act="edit" data-id="'+c.id+'">تعديل</button><button class="a s d" data-act="del" data-id="'+c.id+'">حذف</button></td></tr>'}).join("")||'<tr><td colspan=5>لا يوجد عملاء</td></tr>');
+ $("ot").innerHTML="<tr><th>التاريخ</th><th>العميل</th><th>الوصف</th><th>المبلغ</th><th>الحالة</th><th></th></tr>"+(D.o.map(function(o){return'<tr><td>'+esc(o.date)+'</td><td>'+esc(cname(o.cid))+'</td><td>'+esc(o.title)+'</td><td>'+fmt(+o.amt||0)+'</td><td>'+esc(o.st)+'</td><td><button class="a s d" data-act="delo" data-id="'+o.id+'">حذف</button></td></tr>'}).join("")||'<tr><td colspan=6>لا توجد طلبات</td></tr>');
+ $("ft").innerHTML="<tr><th>التاريخ</th><th>العميل</th><th>المطلوب</th><th></th></tr>"+(D.f.slice().sort(function(a,b){return a.date<b.date?-1:1}).map(function(f){return'<tr class="'+(!f.done&&f.date<t?"late":"")+'"><td>'+esc(f.date)+'</td><td>'+esc(cname(f.cid))+'</td><td>'+(f.done?"<s>"+esc(f.text)+"</s>":esc(f.text))+'</td><td><button class="a s" data-act="done" data-id="'+f.id+'">'+(f.done?"إعادة":"تم")+'</button><button class="a s d" data-act="delf" data-id="'+f.id+'">حذف</button></td></tr>'}).join("")||'<tr><td colspan=4>لا توجد متابعات</td></tr>');
+}
+function nid(){return D.n++}
+function detail(id){var c=D.c.filter(function(x){return x.id==id})[0];if(!c){$("detail").innerHTML="";return}
+ $("detail").innerHTML='<hr><h3>'+esc(c.name)+' <span class="tag">'+esc(c.stage)+'</span></h3><div>'+esc(c.phone)+' | '+esc(c.mail)+' | '+esc(c.co)+'</div><h4>الملاحظات</h4>'+((c.notes||[]).map(function(n){return'<div class="note">'+esc(n.t)+' - '+esc(n.x)+'</div>'}).join("")||"لا توجد ملاحظات")+'<textarea id="nTx" rows="2" placeholder="ملاحظة جديدة"></textarea><button class="a" data-act="addnote" data-id="'+c.id+'">حفظ الملاحظة</button>';}
+document.addEventListener("click",function(e){var b=e.target,a=b.dataset&&b.dataset.act,id=b.dataset&&+b.dataset.id;if(!a)return;
+ if(a=="view")detail(id);
+ if(a=="edit"){var c=D.c.filter(function(x){return x.id==id})[0];$("form").style.display="block";$("cId").value=c.id;$("cName").value=c.name;$("cPhone").value=c.phone||"";$("cMail").value=c.mail||"";$("cCo").value=c.co||"";$("cStage").value=c.stage}
+ if(a=="del"&&confirm("حذف العميل وطلباته ومتابعاته؟")){D.c=D.c.filter(function(x){return x.id!=id});D.o=D.o.filter(function(x){return x.cid!=id});D.f=D.f.filter(function(x){return x.cid!=id});save();$("detail").innerHTML="";render()}
+ if(a=="delo"){D.o=D.o.filter(function(x){return x.id!=id});save();render()}
+ if(a=="delf"){D.f=D.f.filter(function(x){return x.id!=id});save();render()}
+ if(a=="done"){var f=D.f.filter(function(x){return x.id==id})[0];f.done=!f.done;save();render()}
+ if(a=="addnote"){var tx=$("nTx").value.trim();if(!tx)return;var c2=D.c.filter(function(x){return x.id==id})[0];(c2.notes=c2.notes||[]).unshift({t:new Date().toISOString().slice(0,16).replace("T"," "),x:tx});save();detail(id)}
+});
+$("addBtn").onclick=function(){$("form").style.display="block";["cId","cName","cPhone","cMail","cCo"].forEach(function(i){$(i).value=""});$("cStage").value=STAGES[0]};
+$("cCancel").onclick=function(){$("form").style.display="none"};
+$("cSave").onclick=function(){var n=$("cName").value.trim();if(!n){alert("الاسم مطلوب");return}
+ var id=+$("cId").value,c=id?D.c.filter(function(x){return x.id==id})[0]:{id:nid(),notes:[],created:today()};
+ c.name=n;c.phone=$("cPhone").value.trim();c.mail=$("cMail").value.trim();c.co=$("cCo").value.trim();c.stage=$("cStage").value;if(!id)D.c.push(c);save();$("form").style.display="none";render()};
+$("q").oninput=render;$("fStage").onchange=render;
+$("oDate").value=today();$("fDate").value=today();
+$("oAdd").onclick=function(){if(!$("oCust").value||!$("oTitle").value.trim()){alert("اختر عميل واكتب وصف");return}D.o.push({id:nid(),cid:+$("oCust").value,title:$("oTitle").value.trim(),amt:+$("oAmt").value||0,date:$("oDate").value,st:$("oSt").value});$("oTitle").value="";$("oAmt").value="";save();render()};
+$("fAdd").onclick=function(){if(!$("fCust").value||!$("fText").value.trim()){alert("اختر عميل واكتب المطلوب");return}D.f.push({id:nid(),cid:+$("fCust").value,date:$("fDate").value,text:$("fText").value.trim(),done:false});$("fText").value="";save();render()};
+function csv(rows){return"\ufeff"+rows.map(function(r){return r.map(function(v){v=String(v==null?"":v);if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'}).join(",")}).join("\r\n")}
+function dl(name,txt,type){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:type}));a.download=name;document.body.appendChild(a);a.click();a.remove()}
+$("xCust").onclick=function(){dl("customers.csv",csv([["الاسم","الهاتف","البريد","الشركة","المرحلة","تاريخ الإضافة"]].concat(D.c.map(function(c){return[c.name,c.phone,c.mail,c.co,c.stage,c.created]}))),"text/csv")};
+$("xOrd").onclick=function(){dl("orders.csv",csv([["التاريخ","العميل","الوصف","المبلغ","الحالة"]].concat(D.o.map(function(o){return[o.date,cname(o.cid),o.title,o.amt,o.st]}))),"text/csv")};
+$("xJson").onclick=function(){dl("crm-backup-"+today()+".json",JSON.stringify(D),"application/json")};
+$("imp").onchange=function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var j=JSON.parse(r.result);if(!j.c||!j.o||!j.f)throw 0;if(confirm("استبدال البيانات الحالية؟")){D=j;D.n=D.n||1000000;save();render();alert("تم الاسترجاع")}}catch(e){alert("ملف غير صالح")}};r.readAsText(f)};
+$("wipe").onclick=function(){if(confirm("مسح كل البيانات نهائيا؟ خُذ نسخة احتياطية أولا")){D={c:[],o:[],f:[],n:1};save();render()}};
+async function sha(s){var b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("crm|"+s));return[].map.call(new Uint8Array(b),function(x){return x.toString(16).padStart(2,"0")}).join("")}
+$("pinSet").onclick=async function(){var p=$("pinNew").value;if(p.length<4){$("pinMsg").textContent="الرقم السري 4 خانات على الأقل";return}if(!window.crypto||!crypto.subtle){$("pinMsg").textContent="المتصفح لا يدعم القفل هنا";return}localStorage.setItem(PK,await sha(p));$("pinNew").value="";$("pinMsg").textContent="تم تفعيل القفل"};
+$("pinOff").onclick=function(){localStorage.removeItem(PK);$("pinMsg").textContent="تم إلغاء القفل"};
+$("pinGo").onclick=async function(){if(await sha($("pinIn").value)==localStorage.getItem(PK)){$("lock").style.display="none";$("pinIn").value=""}else $("pinErr").textContent="الرقم غير صحيح"};
+$("pinIn").onkeydown=function(e){if(e.key=="Enter")$("pinGo").click()};
+load();if(localStorage.getItem(PK))$("lock").style.display="flex";show("dash");
+</script></body></html>
