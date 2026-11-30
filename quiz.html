@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>منصة الاختبارات</title>
+<style>
+body{font-family:Tahoma,Arial,sans-serif;margin:0;background:#f3f5f9;color:#222}
+header{background:#00695c;color:#fff;padding:14px;text-align:center}
+nav{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:8px;background:#fff;border-bottom:1px solid #ddd}
+nav button{padding:8px 12px;border:1px solid #00695c;background:#fff;color:#00695c;border-radius:6px;cursor:pointer}nav button.on{background:#00695c;color:#fff}
+main{max-width:860px;margin:12px auto;padding:0 10px}section{display:none;background:#fff;padding:14px;border-radius:10px;box-shadow:0 1px 4px #0002}section.on{display:block}
+input,select,textarea{padding:7px;font-size:14px;margin:2px;box-sizing:border-box;max-width:100%}textarea{width:100%}
+table{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px}th,td{border:1px solid #ddd;padding:6px;text-align:right}th{background:#e0f2f1}
+button.a{padding:7px 14px;background:#00695c;color:#fff;border:0;border-radius:6px;cursor:pointer;margin:2px}button.d{background:#b71c1c}button.s{padding:3px 8px;font-size:12px}
+.row{display:flex;flex-wrap:wrap;align-items:center}.cards{display:flex;flex-wrap:wrap;gap:8px}.card{flex:1 1 130px;background:#e0f2f1;border-radius:8px;padding:10px;text-align:center}.card b{display:block;font-size:22px;color:#00695c}
+.q{border:1px solid #ddd;border-radius:8px;padding:10px;margin:8px 0}.q label{display:block;padding:6px;border-radius:6px;cursor:pointer}.q label:hover{background:#f1f8f7}
+.good{background:#c8e6c9}.bad{background:#ffcdd2}.tm{position:sticky;top:0;background:#00695c;color:#fff;padding:6px;border-radius:6px;text-align:center;font-weight:bold}
+.expl{font-size:13px;color:#555;margin-top:4px}
+</style></head><body>
+<header><h2 style="margin:0">منصة الاختبارات التعليمية</h2><small>البيانات تُحفظ في متصفحك فقط. خُذ نسخة احتياطية بانتظام</small></header>
+<nav id="nav"></nav>
+<main>
+<section id="s_les"><h3>الدروس</h3><div class="row"><input id="lTitle" placeholder="عنوان الدرس"><button class="a" id="lAdd">إضافة درس</button></div><textarea id="lBody" rows="3" placeholder="شرح الدرس (اختياري)"></textarea><div id="lList"></div></section>
+<section id="s_qs"><h3>الأسئلة</h3>
+<div class="row"><select id="qLes"></select><select id="qType"><option value="mcq">اختيار من متعدد</option><option value="tf">صح وخطأ</option></select><input id="qPts" type="number" min="1" value="1" style="width:80px" title="الدرجة"></div>
+<textarea id="qText" rows="2" placeholder="نص السؤال"></textarea>
+<div id="mcqBox"><div id="optBox"></div><small>اكتب الاختيارات (2 إلى 6) واختر الإجابة الصحيحة بالدائرة</small><br><button class="a s" id="optMore">+ اختيار</button></div>
+<div id="tfBox" style="display:none">الإجابة الصحيحة: <label><input type="radio" name="tfa" value="0" checked> صح</label> <label><input type="radio" name="tfa" value="1"> خطأ</label></div>
+<input id="qExpl" placeholder="شرح الإجابة (اختياري)" style="width:100%">
+<input type="hidden" id="qEdit"><button class="a" id="qSave">حفظ السؤال</button><button class="a d" id="qCancel" style="display:none">إلغاء التعديل</button>
+<h3>كل الأسئلة</h3><select id="qFilter"></select><table id="qTbl"></table></section>
+<section id="s_take"><div id="setup"><h3>ابدأ اختبار</h3><div class="row"><select id="tLes"></select><label>عدد الأسئلة <input id="tN" type="number" min="1" value="10" style="width:70px"></label><label>الوقت بالدقائق (0 = بدون) <input id="tT" type="number" min="0" value="0" style="width:70px"></label></div><button class="a" id="tGo">ابدأ</button></div><div id="quiz"></div></section>
+<section id="s_rep"><h3>تقارير الأداء</h3><div class="cards" id="repCards"></div><h3>حسب الدرس</h3><table id="byLes"></table><h3>أصعب الأسئلة</h3><table id="hard"></table><h3>سجل الاختبارات</h3><table id="hist"></table></section>
+<section id="s_set"><h3>نسخ احتياطي</h3><button class="a" id="xJson">تحميل نسخة JSON</button><button class="a" id="xCsv">تصدير النتائج CSV</button>
+<p>استرجاع نسخة (يستبدل الحالي): <input type="file" id="imp" accept=".json"></p><p><button class="a d" id="wipe">مسح كل البيانات</button></p></section>
+</main>
+<script>
+var KEY="quiz_v1",D,cur=null,timer=null;
+function load(){try{D=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!D||!D.l)D={l:[],q:[],r:[],n:1}}
+function save(){localStorage.setItem(KEY,JSON.stringify(D))}
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function nid(){return D.n++}
+function lname(id){var l=D.l.filter(function(x){return x.id==id})[0];return l?l.title:"(بدون درس)"}
+var tabs=[["les","الدروس"],["qs","الأسئلة"],["take","اختبار"],["rep","التقارير"],["set","نسخ احتياطي"]];
+$("nav").innerHTML=tabs.map(function(t){return'<button data-t="'+t[0]+'">'+t[1]+'</button>'}).join("");
+function show(t){tabs.forEach(function(x){$("s_"+x[0]).classList.toggle("on",x[0]==t)});[].forEach.call($("nav").children,function(b){b.classList.toggle("on",b.dataset.t==t)});render()}
+$("nav").onclick=function(e){if(e.target.dataset.t)show(e.target.dataset.t)};
+function lopts(sel,all){var pv=sel.value;sel.innerHTML=(all?'<option value="">'+all+'</option>':'')+D.l.map(function(l){return'<option value="'+l.id+'">'+esc(l.title)+'</option>'}).join("");if(pv&&[].some.call(sel.options,function(o){return o.value==pv}))sel.value=pv}
+function optRow(txt,i,checked){return'<div class="row"><input type="radio" name="oc" value="'+i+'"'+(checked?" checked":"")+'><input class="ot" style="flex:1" placeholder="الاختيار '+(i+1)+'" value="'+esc(txt||"")+'"></div>'}
+function setOpts(arr,c){$("optBox").innerHTML=arr.map(function(t,i){return optRow(t,i,i==c)}).join("")}
+function getOpts(){return[].map.call(document.querySelectorAll(".ot"),function(e){return e.value.trim()})}
+function curC(){var r=document.querySelector('input[name=oc]:checked');return r?+r.value:0}
+$("optMore").onclick=function(){var o=getOpts(),c=curC();if(o.length>=6)return;o.push("");setOpts(o,c)};
+$("qType").onchange=function(){$("mcqBox").style.display=this.value=="mcq"?"block":"none";$("tfBox").style.display=this.value=="tf"?"block":"none"};
+function render(){
+ lopts($("qLes"));lopts($("qFilter"),"كل الدروس");lopts($("tLes"),"كل الدروس");
+ $("lList").innerHTML="<table><tr><th>الدرس</th><th>الأسئلة</th><th></th></tr>"+(D.l.map(function(l){return'<tr><td><b>'+esc(l.title)+'</b><div class="expl">'+esc(l.body)+'</div></td><td>'+D.q.filter(function(q){return q.lid==l.id}).length+'</td><td><button class="a s d" data-act="dell" data-id="'+l.id+'">حذف</button></td></tr>'}).join("")||'<tr><td colspan=3>أضف درسك الأول</td></tr>')+"</table>";
+ var f=$("qFilter").value;
+ $("qTbl").innerHTML="<tr><th>السؤال</th><th>الدرس</th><th>النوع</th><th>الدرجة</th><th></th></tr>"+(D.q.filter(function(q){return!f||q.lid==f}).map(function(q){return'<tr><td>'+esc(q.text)+'</td><td>'+esc(lname(q.lid))+'</td><td>'+(q.type=="tf"?"صح/خطأ":"متعدد")+'</td><td>'+q.pts+'</td><td><button class="a s" data-act="edq" data-id="'+q.id+'">تعديل</button><button class="a s d" data-act="delq" data-id="'+q.id+'">حذف</button></td></tr>'}).join("")||'<tr><td colspan=5>لا توجد أسئلة</td></tr>');
+ if(!document.querySelector(".ot"))setOpts(["","","",""],0);
+ report();
+}
+document.addEventListener("click",function(e){var b=e.target,a=b.dataset&&b.dataset.act,id=b.dataset&&+b.dataset.id;if(!a)return;
+ if(a=="dell"&&confirm("حذف الدرس وأسئلته؟")){D.l=D.l.filter(function(x){return x.id!=id});D.q=D.q.filter(function(x){return x.lid!=id});save();render()}
+ if(a=="delq"){D.q=D.q.filter(function(x){return x.id!=id});save();render()}
+ if(a=="edq"){var q=D.q.filter(function(x){return x.id==id})[0];$("qEdit").value=q.id;$("qLes").value=q.lid;$("qType").value=q.type;$("qType").onchange();$("qPts").value=q.pts;$("qText").value=q.text;$("qExpl").value=q.expl||"";if(q.type=="tf"){document.querySelector('input[name=tfa][value="'+q.ans+'"]').checked=true}else setOpts(q.opts,q.ans);$("qCancel").style.display="inline-block";window.scrollTo(0,0)}
+});
+$("lAdd").onclick=function(){var t=$("lTitle").value.trim();if(!t){alert("اكتب عنوان الدرس");return}D.l.push({id:nid(),title:t,body:$("lBody").value.trim()});$("lTitle").value="";$("lBody").value="";save();render()};
+function resetQ(){$("qEdit").value="";$("qText").value="";$("qExpl").value="";setOpts(["","","",""],0);$("qCancel").style.display="none"}
+$("qCancel").onclick=resetQ;
+$("qSave").onclick=function(){var text=$("qText").value.trim(),type=$("qType").value;if(!text){alert("اكتب نص السؤال");return}
+ var q={id:+$("qEdit").value||nid(),lid:+$("qLes").value||0,type:type,text:text,pts:Math.max(1,+$("qPts").value||1),expl:$("qExpl").value.trim()};
+ if(type=="tf"){q.ans=+document.querySelector('input[name=tfa]:checked').value;q.opts=["صح","خطأ"]}
+ else{var o=getOpts(),c=curC(),keep=[],nc=-1;o.forEach(function(t,i){if(t){if(i==c)nc=keep.length;keep.push(t)}});if(keep.length<2){alert("اكتب اختيارين على الأقل");return}if(nc<0){alert("اختر الإجابة الصحيحة من اختيار مكتوب");return}q.opts=keep;q.ans=nc}
+ var i=D.q.findIndex(function(x){return x.id==q.id});if(i>=0)D.q[i]=q;else D.q.push(q);save();resetQ();render()};
+$("qFilter").onchange=render;
+function shuf(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+$("tGo").onclick=function(){var lid=$("tLes").value,pool=D.q.filter(function(q){return!lid||q.lid==lid});if(!pool.length){alert("لا توجد أسئلة");return}
+ var n=Math.min(pool.length,Math.max(1,+$("tN").value||10)),qs=shuf(pool).slice(0,n),mins=+$("tT").value||0;
+ cur={qs:qs,lid:lid?+lid:0,start:Date.now(),left:mins*60,mins:mins};$("setup").style.display="none";drawQuiz();
+ if(timer)clearInterval(timer);if(mins){timer=setInterval(tick,1000)}};
+function tick(){cur.left--;var e=$("tm");if(e)e.textContent="الوقت المتبقي: "+Math.floor(cur.left/60)+":"+String(cur.left%60).padStart(2,"0");if(cur.left<=0)submit()}
+function drawQuiz(){$("quiz").innerHTML=(cur.mins?'<div class="tm" id="tm">الوقت المتبقي: '+cur.mins+':00</div>':'')+cur.qs.map(function(q,i){return'<div class="q"><b>'+(i+1)+'. '+esc(q.text)+'</b> <small>('+q.pts+' درجة)</small>'+q.opts.map(function(o,j){return'<label><input type="radio" name="a'+q.id+'" value="'+j+'"> '+esc(o)+'</label>'}).join("")+'</div>'}).join("")+'<button class="a" id="sub">تسليم وتصحيح</button>';$("sub").onclick=submit}
+function submit(){if(!cur||cur.done)return;cur.done=true;if(timer){clearInterval(timer);timer=null}
+ var score=0,max=0,ok=0,wrong=[],h="";
+ cur.qs.forEach(function(q,i){var s=document.querySelector('input[name=a'+q.id+']:checked'),a=s?+s.value:-1;max+=q.pts;var good=a==q.ans;if(good){score+=q.pts;ok++}else wrong.push(q.id);
+  h+='<div class="q"><b>'+(i+1)+'. '+esc(q.text)+'</b>'+q.opts.map(function(o,j){var c=j==q.ans?"good":(j==a?"bad":"");return'<div class="'+c+'" style="padding:5px;border-radius:6px">'+(j==q.ans?"✔ ":(j==a?"✘ ":""))+esc(o)+'</div>'}).join("")+(a<0?'<div class="expl">لم تجب</div>':"")+(q.expl?'<div class="expl">'+esc(q.expl)+'</div>':"")+'</div>'});
+ var secs=Math.round((Date.now()-cur.start)/1000),pct=max?Math.round(score*100/max):0;
+ D.r.push({id:nid(),date:new Date().toISOString().slice(0,16).replace("T"," "),lid:cur.lid,score:score,max:max,ok:ok,n:cur.qs.length,secs:secs,wrong:wrong,all:cur.qs.map(function(q){return q.id})});save();
+ $("quiz").innerHTML='<div class="cards"><div class="card">الدرجة<b id="resScore">'+score+' / '+max+'</b></div><div class="card">النسبة<b>'+pct+'%</b></div><div class="card">صحيح<b>'+ok+' / '+cur.qs.length+'</b></div><div class="card">الوقت<b>'+Math.floor(secs/60)+":"+String(secs%60).padStart(2,"0")+'</b></div></div><h3>الإجابات الصحيحة</h3>'+h+'<button class="a" id="again">اختبار جديد</button>';
+ $("again").onclick=function(){cur=null;$("quiz").innerHTML="";$("setup").style.display="block"}}
+function report(){var R=D.r,tot=R.length,avg=tot?Math.round(R.reduce(function(a,r){return a+(r.max?r.score*100/r.max:0)},0)/tot):0,best=tot?Math.round(Math.max.apply(null,R.map(function(r){return r.max?r.score*100/r.max:0}))):0;
+ $("repCards").innerHTML=[["عدد الاختبارات",tot],["متوسط النسبة",avg+"%"],["أفضل نتيجة",best+"%"],["عدد الأسئلة",D.q.length]].map(function(x){return'<div class="card">'+x[0]+'<b>'+x[1]+'</b></div>'}).join("");
+ $("byLes").innerHTML="<tr><th>الدرس</th><th>الاختبارات</th><th>المتوسط</th></tr>"+(D.l.map(function(l){var rr=R.filter(function(r){return r.lid==l.id});return rr.length?'<tr><td>'+esc(l.title)+'</td><td>'+rr.length+'</td><td>'+Math.round(rr.reduce(function(a,r){return a+r.score*100/r.max},0)/rr.length)+'%</td></tr>':""}).join("")||'<tr><td colspan=3>لا توجد بيانات</td></tr>');
+ var st={};R.forEach(function(r){(r.all||[]).forEach(function(id){st[id]=st[id]||{t:0,w:0};st[id].t++});(r.wrong||[]).forEach(function(id){st[id].w++})});
+ var hr=Object.keys(st).filter(function(id){return st[id].w>0&&D.q.some(function(q){return q.id==id})}).sort(function(a,b){return st[b].w/st[b].t-st[a].w/st[a].t}).slice(0,5);
+ $("hard").innerHTML="<tr><th>السؤال</th><th>نسبة الخطأ</th></tr>"+(hr.map(function(id){var q=D.q.filter(function(x){return x.id==id})[0];return'<tr><td>'+esc(q.text)+'</td><td>'+Math.round(st[id].w*100/st[id].t)+'%</td></tr>'}).join("")||'<tr><td colspan=2>لا توجد بيانات</td></tr>');
+ $("hist").innerHTML="<tr><th>التاريخ</th><th>الدرس</th><th>الدرجة</th><th>النسبة</th></tr>"+(R.slice().reverse().slice(0,20).map(function(r){return'<tr><td>'+esc(r.date)+'</td><td>'+esc(r.lid?lname(r.lid):"الكل")+'</td><td>'+r.score+'/'+r.max+'</td><td>'+Math.round(r.score*100/r.max)+'%</td></tr>'}).join("")||'<tr><td colspan=4>لا توجد اختبارات</td></tr>')}
+function dl(name,txt,type){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:type}));a.download=name;document.body.appendChild(a);a.click();a.remove()}
+$("xJson").onclick=function(){dl("quiz-backup.json",JSON.stringify(D),"application/json")};
+$("xCsv").onclick=function(){var rows=[["التاريخ","الدرس","الدرجة","الإجمالي","صحيح","عدد الأسئلة","الثواني"]].concat(D.r.map(function(r){return[r.date,r.lid?lname(r.lid):"الكل",r.score,r.max,r.ok,r.n,r.secs]}));dl("results.csv","\ufeff"+rows.map(function(r){return r.map(function(v){v=String(v);if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'}).join(",")}).join("\r\n"),"text/csv")};
+$("imp").onchange=function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var j=JSON.parse(r.result);if(!j.l||!j.q||!j.r)throw 0;if(confirm("استبدال البيانات الحالية؟")){D=j;D.n=D.n||1000000;save();render();alert("تم الاسترجاع")}}catch(e){alert("ملف غير صالح")}};r.readAsText(f)};
+$("wipe").onclick=function(){if(confirm("مسح كل البيانات؟ خُذ نسخة أولا")){D={l:[],q:[],r:[],n:1};save();render()}};
+load();setOpts(["","","",""],0);show("les");
+</script></body></html>
