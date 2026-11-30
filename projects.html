@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>إدارة المشاريع والمهام</title>
+<style>
+body{font-family:Tahoma,Arial,sans-serif;margin:0;background:#f3f5f9;color:#222}
+header{background:#e65100;color:#fff;padding:14px;text-align:center}
+nav{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:8px;background:#fff;border-bottom:1px solid #ddd}
+nav button{padding:8px 12px;border:1px solid #e65100;background:#fff;color:#e65100;border-radius:6px;cursor:pointer}nav button.on{background:#e65100;color:#fff}
+main{max-width:980px;margin:12px auto;padding:0 10px}section{display:none;background:#fff;padding:14px;border-radius:10px;box-shadow:0 1px 4px #0002}section.on{display:block}
+input,select,textarea{padding:7px;font-size:14px;margin:2px;box-sizing:border-box;max-width:100%}textarea{width:100%}
+table{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px}th,td{border:1px solid #ddd;padding:6px;text-align:right}th{background:#fff3e0}
+button.a{padding:7px 14px;background:#e65100;color:#fff;border:0;border-radius:6px;cursor:pointer;margin:2px}button.d{background:#b71c1c}button.s{padding:3px 8px;font-size:12px}
+.row{display:flex;flex-wrap:wrap;align-items:center}
+.board{display:flex;gap:8px;flex-wrap:wrap}.col{flex:1 1 260px;background:#fff3e0;border-radius:8px;padding:8px;min-height:120px}.col h4{margin:0 0 6px}
+.task{background:#fff;border-radius:8px;padding:8px;margin:6px 0;box-shadow:0 1px 3px #0003;border-right:5px solid #999;font-size:14px}
+.task.p3{border-right-color:#c62828}.task.p2{border-right-color:#f9a825}.task.p1{border-right-color:#2e7d32}
+.pb{height:8px;background:#ddd;border-radius:4px;margin:4px 0}.pb i{display:block;height:8px;background:#e65100;border-radius:4px}
+.cards{display:flex;flex-wrap:wrap;gap:8px}.card{flex:1 1 130px;background:#fff3e0;border-radius:8px;padding:10px;text-align:center}.card b{display:block;font-size:22px;color:#e65100}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}.cal div{min-height:56px;border:1px solid #eee;padding:2px;font-size:11px;overflow:hidden}.cal .h{min-height:0;background:#fff3e0;text-align:center;font-weight:bold}.cal .t{background:#ffe0b2}
+.late{color:#c62828;font-weight:bold}.mut{font-size:12px;color:#666}
+</style></head><body>
+<header><h2 style="margin:0">إدارة المشاريع والمهام</h2><small>البيانات تُحفظ في متصفحك فقط. خُذ نسخة احتياطية بانتظام</small></header>
+<nav id="nav"></nav>
+<main>
+<section id="s_board"><div class="row"><select id="bProj"></select><select id="bPri"><option value="">كل الأولويات</option><option value="3">عالية</option><option value="2">متوسطة</option><option value="1">منخفضة</option></select><input id="bQ" placeholder="بحث"><button class="a" id="newT">+ مهمة</button></div>
+<div id="tform" style="display:none;background:#fff8f0;padding:8px;border-radius:8px;margin:6px 0"><input type="hidden" id="tId"><div class="row"><input id="tTitle" placeholder="عنوان المهمة *" style="flex:1"><select id="tProj"></select><select id="tPri"><option value="3">أولوية عالية</option><option value="2" selected>متوسطة</option><option value="1">منخفضة</option></select><input id="tDue" type="date"></div><textarea id="tDesc" rows="2" placeholder="وصف (اختياري)"></textarea><div class="row"><select id="tSt"></select><label>الإنجاز <input id="tPct" type="number" min="0" max="100" value="0" style="width:70px">%</label></div><button class="a" id="tSave">حفظ</button><button class="a d" id="tCancel">إلغاء</button></div>
+<div class="board" id="board"></div></section>
+<section id="s_proj"><h3>المشاريع</h3><div class="row"><input id="pName" placeholder="اسم المشروع"><input id="pDue" type="date"><button class="a" id="pAdd">إضافة مشروع</button></div><table id="pTbl"></table></section>
+<section id="s_cal"><div class="row"><button class="a s" id="cPrev">&rarr; السابق</button><b id="cTitle" style="margin:0 10px"></b><button class="a s" id="cNext">التالي &larr;</button></div><div class="cal" id="cal"></div></section>
+<section id="s_rep"><h3>تقارير الأداء</h3><div class="cards" id="repCards"></div><h3>حسب المشروع</h3><table id="byProj"></table><h3>حسب الأولوية</h3><table id="byPri"></table></section>
+<section id="s_set"><h3>تصدير ونسخ احتياطي</h3><button class="a" id="xCsv">تصدير المهام CSV</button><button class="a" id="xJson">نسخة احتياطية JSON</button><p>استرجاع نسخة (يستبدل الحالي): <input type="file" id="imp" accept=".json"></p><p><button class="a d" id="wipe">مسح كل البيانات</button></p></section>
+</main>
+<script>
+var ST=["للعمل","قيد التنفيذ","مكتملة"],PRI={3:"عالية",2:"متوسطة",1:"منخفضة"},KEY="pm_v1",D;
+function load(){try{D=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!D||!D.p)D={p:[{id:1,name:"عام",due:""}],t:[],n:2}}
+function save(){localStorage.setItem(KEY,JSON.stringify(D))}
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function nid(){return D.n++}
+function pname(id){var p=D.p.filter(function(x){return x.id==id})[0];return p?p.name:"-"}
+function today(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+var tabs=[["board","اللوحة"],["proj","المشاريع"],["cal","التقويم"],["rep","التقارير"],["set","نسخ احتياطي"]];
+$("nav").innerHTML=tabs.map(function(t){return'<button data-t="'+t[0]+'">'+t[1]+'</button>'}).join("");
+function show(t){tabs.forEach(function(x){$("s_"+x[0]).classList.toggle("on",x[0]==t)});[].forEach.call($("nav").children,function(b){b.classList.toggle("on",b.dataset.t==t)});render()}
+$("nav").onclick=function(e){if(e.target.dataset.t)show(e.target.dataset.t)};
+function popt(sel,all){var pv=sel.value;sel.innerHTML=(all?'<option value="">'+all+'</option>':'')+D.p.map(function(p){return'<option value="'+p.id+'">'+esc(p.name)+'</option>'}).join("");if(pv&&[].some.call(sel.options,function(o){return o.value==pv}))sel.value=pv}
+var cm=new Date();cm.setDate(1);
+function render(){
+ popt($("bProj"),"كل المشاريع");popt($("tProj"));
+ if(!$("tSt").options.length)$("tSt").innerHTML=ST.map(function(s){return'<option>'+s+'</option>'}).join("");
+ var fp=$("bProj").value,fr=$("bPri").value,q=$("bQ").value.trim().toLowerCase(),t0=today();
+ var list=D.t.filter(function(t){return(!fp||t.pid==fp)&&(!fr||t.pri==fr)&&(!q||(t.title+" "+(t.desc||"")).toLowerCase().indexOf(q)>=0)});
+ $("board").innerHTML=ST.map(function(s,si){return'<div class="col" data-st="'+s+'"><h4>'+s+' ('+list.filter(function(t){return t.st==s}).length+')</h4>'+list.filter(function(t){return t.st==s}).sort(function(a,b){return b.pri-a.pri}).map(function(t){
+  var late=t.due&&t.due<t0&&t.st!="مكتملة";
+  return'<div class="task p'+t.pri+'" draggable="true" data-id="'+t.id+'"><b>'+esc(t.title)+'</b><div class="mut">'+esc(pname(t.pid))+' | '+PRI[t.pri]+(t.due?' | <span class="'+(late?"late":"")+'">'+esc(t.due)+(late?" (متأخرة)":"")+'</span>':"")+'</div>'+(t.desc?'<div class="mut">'+esc(t.desc)+'</div>':"")+'<div class="pb"><i style="width:'+t.pct+'%"></i></div><div class="mut">'+t.pct+'%</div>'
+  +(si>0?'<button class="a s" data-act="mv" data-id="'+t.id+'" data-d="-1">&rarr;</button>':"")+(si<2?'<button class="a s" data-act="mv" data-id="'+t.id+'" data-d="1">&larr;</button>':"")+'<button class="a s" data-act="ed" data-id="'+t.id+'">تعديل</button><button class="a s d" data-act="del" data-id="'+t.id+'">حذف</button></div>'}).join("")+'</div>'}).join("");
+ $("pTbl").innerHTML="<tr><th>المشروع</th><th>الموعد</th><th>المهام</th><th></th></tr>"+D.p.map(function(p){return'<tr><td>'+esc(p.name)+'</td><td>'+esc(p.due||"-")+'</td><td>'+D.t.filter(function(t){return t.pid==p.id}).length+'</td><td>'+(D.p.length>1?'<button class="a s d" data-act="delp" data-id="'+p.id+'">حذف</button>':"")+'</td></tr>'}).join("");
+ drawCal();report();
+}
+function moveTo(id,st){var t=D.t.filter(function(x){return x.id==id})[0];if(!t||ST.indexOf(st)<0)return;t.st=st;if(st=="مكتملة")t.pct=100;else if(t.pct==100)t.pct=st=="قيد التنفيذ"?50:0;save();render()}
+document.addEventListener("click",function(e){var b=e.target,a=b.dataset&&b.dataset.act,id=b.dataset&&+b.dataset.id;if(!a)return;
+ if(a=="mv"){var t=D.t.filter(function(x){return x.id==id})[0];moveTo(id,ST[ST.indexOf(t.st)+ +b.dataset.d])}
+ if(a=="del"&&confirm("حذف المهمة؟")){D.t=D.t.filter(function(x){return x.id!=id});save();render()}
+ if(a=="delp"&&confirm("حذف المشروع وكل مهامه؟")){D.p=D.p.filter(function(x){return x.id!=id});D.t=D.t.filter(function(x){return x.pid!=id});save();render()}
+ if(a=="ed"){var t2=D.t.filter(function(x){return x.id==id})[0];$("tform").style.display="block";$("tId").value=t2.id;$("tTitle").value=t2.title;$("tProj").value=t2.pid;$("tPri").value=t2.pri;$("tDue").value=t2.due||"";$("tDesc").value=t2.desc||"";$("tSt").value=t2.st;$("tPct").value=t2.pct}
+});
+document.addEventListener("dragstart",function(e){var t=e.target.closest&&e.target.closest(".task");if(t)e.dataTransfer.setData("text/plain",t.dataset.id)});
+document.addEventListener("dragover",function(e){if(e.target.closest&&e.target.closest(".col"))e.preventDefault()});
+document.addEventListener("drop",function(e){var c=e.target.closest&&e.target.closest(".col");if(!c)return;e.preventDefault();moveTo(+e.dataTransfer.getData("text/plain"),c.dataset.st)});
+$("newT").onclick=function(){$("tform").style.display="block";["tId","tTitle","tDue","tDesc"].forEach(function(i){$(i).value=""});$("tPct").value=0;$("tSt").value=ST[0];$("tPri").value=2};
+$("tCancel").onclick=function(){$("tform").style.display="none"};
+$("tSave").onclick=function(){var ti=$("tTitle").value.trim();if(!ti){alert("اكتب عنوان المهمة");return}
+ var id=+$("tId").value,t=id?D.t.filter(function(x){return x.id==id})[0]:{id:nid()};
+ t.title=ti;t.pid=+$("tProj").value;t.pri=+$("tPri").value;t.due=$("tDue").value;t.desc=$("tDesc").value.trim();t.st=$("tSt").value;t.pct=Math.min(100,Math.max(0,+$("tPct").value||0));
+ if(t.st=="مكتملة")t.pct=100;else if(t.pct==100){t.st="مكتملة"}
+ if(!id)D.t.push(t);save();$("tform").style.display="none";render()};
+["bProj","bPri"].forEach(function(i){$(i).onchange=render});$("bQ").oninput=render;
+$("pAdd").onclick=function(){var n=$("pName").value.trim();if(!n){alert("اكتب اسم المشروع");return}D.p.push({id:nid(),name:n,due:$("pDue").value});$("pName").value="";save();render()};
+function drawCal(){var y=cm.getFullYear(),m=cm.getMonth(),first=new Date(y,m,1).getDay(),dn=new Date(y,m+1,0).getDate();
+ $("cTitle").textContent=cm.toLocaleDateString("ar-EG",{month:"long",year:"numeric"});
+ var h="الأحد الاثنين الثلاثاء الأربعاء الخميس الجمعة السبت".split(" ").map(function(d){return'<div class="h">'+d+'</div>'}).join("");
+ for(var i=0;i<first;i++)h+="<div></div>";
+ for(var d=1;d<=dn;d++){var ds=y+"-"+String(m+1).padStart(2,"0")+"-"+String(d).padStart(2,"0");h+='<div class="'+(ds==today()?"t":"")+'"><b>'+d+'</b>'+D.t.filter(function(t){return t.due==ds}).map(function(t){return'<div style="min-height:0;border:0;padding:0;'+(t.st=="مكتملة"?"text-decoration:line-through":"")+'">• '+esc(t.title)+'</div>'}).join("")+'</div>'}
+ $("cal").innerHTML=h}
+$("cPrev").onclick=function(){cm.setMonth(cm.getMonth()-1);drawCal()};$("cNext").onclick=function(){cm.setMonth(cm.getMonth()+1);drawCal()};
+function report(){var T=D.t,done=T.filter(function(t){return t.st=="مكتملة"}).length,t0=today(),late=T.filter(function(t){return t.due&&t.due<t0&&t.st!="مكتملة"}).length,avg=T.length?Math.round(T.reduce(function(a,t){return a+t.pct},0)/T.length):0;
+ $("repCards").innerHTML=[["كل المهام",T.length],["مكتملة",done],["متأخرة",late],["متوسط الإنجاز",avg+"%"]].map(function(x){return'<div class="card">'+x[0]+'<b>'+x[1]+'</b></div>'}).join("");
+ $("byProj").innerHTML="<tr><th>المشروع</th><th>المهام</th><th>المكتملة</th><th>الإنجاز</th></tr>"+D.p.map(function(p){var tt=T.filter(function(t){return t.pid==p.id});return'<tr><td>'+esc(p.name)+'</td><td>'+tt.length+'</td><td>'+tt.filter(function(t){return t.st=="مكتملة"}).length+'</td><td>'+(tt.length?Math.round(tt.reduce(function(a,t){return a+t.pct},0)/tt.length):0)+'%</td></tr>'}).join("");
+ $("byPri").innerHTML="<tr><th>الأولوية</th><th>المهام</th><th>المكتملة</th></tr>"+[3,2,1].map(function(p){var tt=T.filter(function(t){return t.pri==p});return'<tr><td>'+PRI[p]+'</td><td>'+tt.length+'</td><td>'+tt.filter(function(t){return t.st=="مكتملة"}).length+'</td></tr>'}).join("")}
+function dl(name,txt,type){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:type}));a.download=name;document.body.appendChild(a);a.click();a.remove()}
+function csvText(){var rows=[["المهمة","المشروع","الأولوية","الحالة","الإنجاز %","الموعد","الوصف"]].concat(D.t.map(function(t){return[t.title,pname(t.pid),PRI[t.pri],t.st,t.pct,t.due,t.desc]}));return"\ufeff"+rows.map(function(r){return r.map(function(v){v=String(v==null?"":v);if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'}).join(",")}).join("\r\n")}
+$("xCsv").onclick=function(){dl("tasks.csv",csvText(),"text/csv")};
+$("xJson").onclick=function(){dl("pm-backup-"+today()+".json",JSON.stringify(D),"application/json")};
+$("imp").onchange=function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var j=JSON.parse(r.result);if(!j.p||!j.t)throw 0;if(confirm("استبدال البيانات الحالية؟")){D=j;D.n=D.n||1000000;save();render();alert("تم الاسترجاع")}}catch(e){alert("ملف غير صالح")}};r.readAsText(f)};
+$("wipe").onclick=function(){if(confirm("مسح كل البيانات؟ خُذ نسخة أولا")){D={p:[{id:1,name:"عام",due:""}],t:[],n:2};save();render()}};
+load();show("board");
+</script></body></html>
