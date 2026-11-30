@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>أدوات PDF</title>
+<style>
+body{font-family:Tahoma,Arial,sans-serif;margin:0;background:#f3f5f9;color:#222}
+header{background:#1f3a5f;color:#fff;padding:16px;text-align:center}
+header small{display:block;opacity:.8;margin-top:4px}
+nav{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:10px;background:#fff;border-bottom:1px solid #ddd}
+nav button{padding:8px 14px;border:1px solid #1f3a5f;background:#fff;color:#1f3a5f;border-radius:6px;cursor:pointer;font-size:15px}
+nav button.on{background:#1f3a5f;color:#fff}
+main{max-width:720px;margin:16px auto;padding:0 12px}
+section{display:none;background:#fff;padding:16px;border-radius:10px;box-shadow:0 1px 4px #0002}
+section.on{display:block}
+label{display:block;margin:12px 0 4px;font-weight:bold}
+input[type=text],select{width:100%;padding:8px;font-size:15px;box-sizing:border-box}
+.go{margin-top:14px;padding:10px 20px;background:#2e7d32;color:#fff;border:0;border-radius:6px;font-size:16px;cursor:pointer}
+.msg{margin-top:12px;padding:8px;border-radius:6px;display:none}
+.msg.ok{display:block;background:#e8f5e9}.msg.err{display:block;background:#ffebee;color:#b71c1c}
+ul{padding:0;list-style:none}li{display:flex;gap:6px;align-items:center;padding:6px;border:1px solid #ddd;margin:4px 0;border-radius:6px}
+li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+li button{padding:2px 8px}
+.hint{color:#666;font-size:13px}
+</style></head><body>
+<header><h2 style="margin:0">أدوات PDF المجانية</h2><small>كل المعالجة تتم داخل المتصفح. ملفاتك لا تُرفع لأي سيرفر.</small></header>
+<nav id="nav"></nav>
+<main>
+<section id="merge"><h3>دمج ملفات PDF</h3>
+<input type="file" id="mergeFiles" accept="application/pdf" multiple>
+<p class="hint">اختر الملفات ثم رتبها بالأسهم. الدمج بنفس الترتيب.</p><ul id="mergeList"></ul>
+<button class="go" id="mergeGo">دمج وتحميل</button><div class="msg" id="mergeMsg"></div></section>
+
+<section id="split"><h3>تقسيم / استخراج صفحات</h3>
+<input type="file" id="splitFile" accept="application/pdf"><p class="hint" id="splitInfo"></p>
+<label>الصفحات المطلوبة (مثال: 1-3,5,8-10)</label><input type="text" id="splitRange" value="1">
+<label>الوضع</label><select id="splitMode"><option value="extract">استخراج هذه الصفحات في ملف واحد</option><option value="each">كل صفحة في ملف منفصل (ZIP غير مدعوم: تتحمل ملفات متتابعة)</option><option value="remove">حذف هذه الصفحات وتحميل الباقي</option></select>
+<button class="go" id="splitGo">تنفيذ وتحميل</button><div class="msg" id="splitMsg"></div></section>
+
+<section id="order"><h3>ترتيب وتدوير الصفحات</h3>
+<input type="file" id="orderFile" accept="application/pdf"><p class="hint" id="orderInfo"></p>
+<label>الترتيب الجديد (مثال: 3,1,2 أو 5-1 للعكس). اتركه فارغًا لعدم تغيير الترتيب</label><input type="text" id="orderSeq">
+<label>صفحات التدوير (مثال: 1,3-4 أو all). اتركه فارغًا لعدم التدوير</label><input type="text" id="rotPages">
+<label>زاوية التدوير</label><select id="rotAngle"><option value="90">90 يمين</option><option value="180">180</option><option value="270">90 يسار</option></select>
+<button class="go" id="orderGo">تنفيذ وتحميل</button><div class="msg" id="orderMsg"></div></section>
+
+<section id="img"><h3>تحويل الصور إلى PDF</h3>
+<input type="file" id="imgFiles" accept="image/png,image/jpeg" multiple>
+<p class="hint">يدعم JPG وPNG. الترتيب بالأسهم. كل صورة صفحة.</p><ul id="imgList"></ul>
+<label>حجم الصفحة</label><select id="imgSize"><option value="fit">بحجم الصورة</option><option value="a4">A4 (الصورة في المنتصف)</option></select>
+<button class="go" id="imgGo">إنشاء PDF وتحميل</button><div class="msg" id="imgMsg"></div></section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+<script>
+const {PDFDocument,degrees}=PDFLib;
+const $=id=>document.getElementById(id);
+const tabs=[['merge','دمج'],['split','تقسيم واستخراج'],['order','ترتيب وتدوير'],['img','صور إلى PDF']];
+tabs.forEach(([id,t],i)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>show(id);b.dataset.t=id;$('nav').appendChild(b)});
+function show(id){tabs.forEach(([k])=>$(k).classList.toggle('on',k===id));[...$('nav').children].forEach(b=>b.classList.toggle('on',b.dataset.t===id))}
+show('merge');
+function msg(id,t,ok){const m=$(id);m.className='msg '+(ok?'ok':'err');m.textContent=t}
+function dl(bytes,name){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));a.download=name;document.body.appendChild(a);a.click();a.remove()}
+const buf=f=>f.arrayBuffer();
+// "1-3,5" -> zero-based indexes; supports descending ranges and "all"
+function parseRange(s,n){s=(s||'').trim().toLowerCase();if(!s)return[];if(s==='all')return[...Array(n).keys()];
+ const out=[];for(const part of s.split(/[,،\s]+/).filter(Boolean)){const m=part.match(/^(\d+)(?:-(\d+))?$/);if(!m)throw new Error('صيغة غير صحيحة: '+part);
+  const a=+m[1],b=m[2]?+m[2]:a;if(a<1||b<1||a>n||b>n)throw new Error('رقم صفحة خارج النطاق (1-'+n+'): '+part);
+  if(a<=b)for(let i=a;i<=b;i++)out.push(i-1);else for(let i=a;i>=b;i--)out.push(i-1)}return out}
+function mkList(listEl,arr){listEl.innerHTML='';arr.forEach((f,i)=>{const li=document.createElement('li');li.innerHTML='<span></span><button>↑</button><button>↓</button><button>✕</button>';li.firstChild.textContent=(i+1)+'. '+f.name;const[b1,b2,b3]=li.querySelectorAll('button');
+ b1.onclick=()=>{if(i>0){[arr[i-1],arr[i]]=[arr[i],arr[i-1]];mkList(listEl,arr)}};b2.onclick=()=>{if(i<arr.length-1){[arr[i+1],arr[i]]=[arr[i],arr[i+1]];mkList(listEl,arr)}};b3.onclick=()=>{arr.splice(i,1);mkList(listEl,arr)};listEl.appendChild(li)})}
+const mergeArr=[],imgArr=[];
+$('mergeFiles').onchange=e=>{mergeArr.push(...e.target.files);mkList($('mergeList'),mergeArr);e.target.value=''};
+$('imgFiles').onchange=e=>{imgArr.push(...e.target.files);mkList($('imgList'),imgArr);e.target.value=''};
+async function mergeCore(buffers){const out=await PDFDocument.create();for(const b of buffers){const d=await PDFDocument.load(b);(await out.copyPages(d,d.getPageIndices())).forEach(p=>out.addPage(p))}return out.save()}
+async function pickCore(b,idx){const d=await PDFDocument.load(b),out=await PDFDocument.create();(await out.copyPages(d,idx)).forEach(p=>out.addPage(p));return out.save()}
+async function orderCore(b,seq,rot,angle){const d=await PDFDocument.load(b),n=d.getPageCount();let idx=seq.trim()?parseRange(seq,n):[...Array(n).keys()];
+ if(!idx.length)throw new Error('لا صفحات');const out=await PDFDocument.create();const pages=await out.copyPages(d,idx);pages.forEach(p=>out.addPage(p));
+ if(rot.trim()){const orig=parseRange(rot,n);pages.forEach((p,k)=>{if(orig.includes(idx[k]))p.setRotation(degrees((p.getRotation().angle+angle)%360))})}return out.save()}
+async function imgCore(items,size){const out=await PDFDocument.create();for(const it of items){const img=it.type==='image/png'?await out.embedPng(it.bytes):await out.embedJpg(it.bytes);
+ if(size==='a4'){const W=595.28,H=841.89,s=Math.min(W/img.width,H/img.height,1),w=img.width*s,h=img.height*s;out.addPage([W,H]).drawImage(img,{x:(W-w)/2,y:(H-h)/2,width:w,height:h})}
+ else out.addPage([img.width,img.height]).drawImage(img,{x:0,y:0,width:img.width,height:img.height})}return out.save()}
+const guard=(m,fn)=>async()=>{try{await fn()}catch(e){msg(m,'خطأ: '+(e.message||e),false)}};
+$('mergeGo').onclick=guard('mergeMsg',async()=>{if(mergeArr.length<2)throw new Error('اختر ملفين على الأقل');dl(await mergeCore(await Promise.all(mergeArr.map(buf))),'merged.pdf');msg('mergeMsg','تم الدمج',true)});
+async function info(fileId,infoId){const f=$(fileId).files[0];if(!f)return;try{const d=await PDFDocument.load(await buf(f));$(infoId).textContent='عدد الصفحات: '+d.getPageCount()}catch(e){$(infoId).textContent='ملف غير صالح'}}
+$('splitFile').onchange=()=>info('splitFile','splitInfo');$('orderFile').onchange=()=>info('orderFile','orderInfo');
+$('splitGo').onclick=guard('splitMsg',async()=>{const f=$('splitFile').files[0];if(!f)throw new Error('اختر ملفًا');const b=await buf(f),n=(await PDFDocument.load(b)).getPageCount(),idx=parseRange($('splitRange').value,n),mode=$('splitMode').value;
+ if(!idx.length)throw new Error('حدد الصفحات');
+ if(mode==='extract')dl(await pickCore(b,idx),'extracted.pdf');
+ else if(mode==='remove'){const keep=[...Array(n).keys()].filter(i=>!idx.includes(i));if(!keep.length)throw new Error('لا يمكن حذف كل الصفحات');dl(await pickCore(b,keep),'remaining.pdf')}
+ else for(const i of idx){dl(await pickCore(b,[i]),'page-'+(i+1)+'.pdf');await new Promise(r=>setTimeout(r,300))}
+ msg('splitMsg','تم',true)});
+$('orderGo').onclick=guard('orderMsg',async()=>{const f=$('orderFile').files[0];if(!f)throw new Error('اختر ملفًا');dl(await orderCore(await buf(f),$('orderSeq').value,$('rotPages').value,+$('rotAngle').value),'edited.pdf');msg('orderMsg','تم',true)});
+$('imgGo').onclick=guard('imgMsg',async()=>{if(!imgArr.length)throw new Error('اختر صورة');const items=[];for(const f of imgArr){if(!/^image\/(png|jpeg)$/.test(f.type))throw new Error('صيغة غير مدعومة: '+f.name);items.push({type:f.type,bytes:await buf(f)})}dl(await imgCore(items,$('imgSize').value),'images.pdf');msg('imgMsg','تم',true)});
+window.__core={mergeCore,pickCore,orderCore,imgCore,parseRange};
+</script></body></html>
