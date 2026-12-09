@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>كل شيتات الباز</title>
+<meta name="description" content="كل شيتات قناة درس محاسبة مع الباز في مكان واحد، ومعاها فيديوهات القناة والشورتس.">
+<style>
+  *{box-sizing:border-box}
+  body{font-family:Tahoma,Arial,sans-serif;background:#f3f5f9;margin:0;color:#222;line-height:1.7}
+  header{background:#263238;color:#fff;padding:18px 16px;text-align:center}
+  header h1{margin:0;font-size:21px}
+  header p{margin:6px 0 0;font-size:13px;color:#cfd8dc}
+  main{max-width:640px;margin:0 auto;padding:14px 12px 28px}
+  h2{font-size:17px;margin:22px 0 10px;color:#263238}
+  .card{background:#fff;border-radius:10px;box-shadow:0 1px 4px #0002;padding:14px;margin:10px 0}
+  .card h3{margin:0 0 6px;font-size:16px;color:#1a237e}
+  .card p{margin:0 0 6px;font-size:14px;color:#555}
+  .meta{font-size:12px;color:#777}
+  .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .btn{display:inline-block;padding:10px 14px;border-radius:8px;text-decoration:none;font-size:14px;font-weight:bold;min-height:44px;line-height:24px}
+  .btn-primary{background:#1a237e;color:#fff}
+  .btn-secondary{background:#fff;color:#1a237e;border:1px solid #c5cae9}
+  ul.list{list-style:none;margin:0;padding:0;background:#fff;border-radius:10px;box-shadow:0 1px 4px #0002;overflow:hidden}
+  ul.list li{border-bottom:1px solid #eceff1}
+  ul.list li:last-child{border-bottom:0}
+  ul.list a{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;min-height:44px;text-decoration:none;color:#1a237e;font-size:14px}
+  ul.list .time{color:#777;font-size:12px;flex:none;direction:ltr}
+  footer{max-width:640px;margin:0 auto;padding:0 12px 30px;font-size:12px;color:#777;text-align:center}
+  footer a{color:#1a237e}
+</style>
+</head>
+<body>
+<header>
+  <h1>كل شيتات الباز</h1>
+  <p id="sub">شيتات قناة درس محاسبة مع الباز + كل الفيديوهات</p>
+</header>
+<main>
+  <h2>الشيتات الجاهزة</h2>
+  <div id="sheets"></div>
+
+  <h2>فيديوهات القناة</h2>
+  <ul class="list" id="longVideos"></ul>
+
+  <h2>شورتس</h2>
+  <ul class="list" id="shorts"></ul>
+</main>
+<footer>
+  <p>الشيتات بتفتح من جوجل درايف من غير تسجيل دخول.</p>
+  <p><a id="channel" href="#">القناة على يوتيوب</a> · آخر تحديث <span id="updated"></span></p>
+</footer>
+<script src="data.js"></script>
+<script>
+(function () {
+  var d = window.SHEETS_DATA;
+  if (!d) { return; }
+
+  document.getElementById('updated').textContent = d.lastUpdated;
+  document.getElementById('channel').href = d.channelUrl;
+  document.getElementById('sub').textContent = d.sheets.length + ' شيتات و' +
+    (d.longVideos.length + d.shorts.length) + ' فيديو — شيتات قناة درس محاسبة مع الباز وكل فيديوهاتها';
+
+  var sheetsBox = document.getElementById('sheets');
+  d.sheets.forEach(function (s) {
+    var card = document.createElement('div');
+    card.className = 'card';
+
+    var h3 = document.createElement('h3');
+    h3.textContent = s.title;
+    var p = document.createElement('p');
+    p.textContent = s.detail;
+    var meta = document.createElement('div');
+    meta.className = 'meta';
+    meta.textContent = s.pages;
+
+    var actions = document.createElement('div');
+    actions.className = 'actions';
+    [['افتح الشيت', s.view, 'btn btn-primary'], ['تحميل الملف', s.download, 'btn btn-secondary']].forEach(function (b) {
+      var a = document.createElement('a');
+      a.className = b[2];
+      a.href = b[1];
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.textContent = b[0];
+      actions.appendChild(a);
+    });
+
+    card.appendChild(h3);
+    card.appendChild(p);
+    card.appendChild(meta);
+    card.appendChild(actions);
+    sheetsBox.appendChild(card);
+  });
+
+  function fill(id, items) {
+    var ul = document.getElementById(id);
+    items.forEach(function (v) {
+      var li = document.createElement('li');
+      var a = document.createElement('a');
+      a.href = v.url;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      var title = document.createElement('span');
+      title.textContent = v.title;
+      a.appendChild(title);
+      if (v.meta) {
+        var time = document.createElement('span');
+        time.className = 'time';
+        time.textContent = v.meta;
+        a.appendChild(time);
+      }
+      li.appendChild(a);
+      ul.appendChild(li);
+    });
+  }
+  fill('longVideos', d.longVideos);
+  fill('shorts', d.shorts);
+})();
+</script>
+</body>
+</html>
