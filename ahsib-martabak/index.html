@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d4d3d">
+<meta name="description" content="احسب مرتبك: التأمينات وضريبة كسب العمل والصافي الشهري بقواعد 2026. يعمل بدون إنترنت.">
+<title>احسب مرتبك</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  :root{
+    --bg:#eef2f1;
+    --card:#ffffff;
+    --ink:#12211d;
+    --muted:#5d6f69;
+    --line:#dbe4e1;
+    --brand:#0d4d3d;
+    --brand-2:#127a5f;
+    --gold:#b8892b;
+    --gold-bg:#fbf4e4;
+    --chip:#e7f2ee;
+    --shadow:0 1px 2px rgba(16,40,34,.06), 0 8px 24px rgba(16,40,34,.06);
+    --num:"Segoe UI","Helvetica Neue",Arial,system-ui,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"Noto Sans Arabic","Segoe UI",Tahoma,system-ui,-apple-system,sans-serif;
+    font-size:16px;
+    line-height:1.7;
+    -webkit-text-size-adjust:100%;
+    padding:0 0 40px;
+  }
+  .wrap{max-width:560px;margin:0 auto;padding:0 16px}
+  header{
+    background:linear-gradient(160deg,#0d4d3d 0%,#127a5f 100%);
+    color:#fff;
+    padding:26px 0 22px;
+    border-radius:0 0 22px 22px;
+    box-shadow:0 10px 30px rgba(13,77,61,.25);
+  }
+  header .wrap{display:flex;align-items:center;gap:12px}
+  .logo{
+    width:46px;height:46px;border-radius:13px;background:rgba(255,255,255,.14);
+    display:grid;place-items:center;font-size:22px;flex:0 0 auto;
+    border:1px solid rgba(255,255,255,.25);
+  }
+  h1{font-size:22px;margin:0;font-weight:700;letter-spacing:.2px}
+  header p{margin:2px 0 0;font-size:13px;color:#cfe6de;line-height:1.5}
+  .card{
+    background:var(--card);border-radius:18px;padding:18px;margin-top:14px;
+    box-shadow:var(--shadow);border:1px solid #e6ecea;
+  }
+  .card h2{font-size:15px;margin:0 0 14px;color:var(--brand);font-weight:700}
+  label{display:block;font-size:14px;color:var(--muted);margin-bottom:6px;font-weight:600}
+  .field{margin-bottom:16px}
+  .field:last-child{margin-bottom:0}
+  .input{
+    display:flex;align-items:center;gap:8px;background:#f7faf9;border:1.5px solid var(--line);
+    border-radius:13px;padding:0 14px;transition:border-color .15s, box-shadow .15s;
+  }
+  .input:focus-within{border-color:var(--brand-2);box-shadow:0 0 0 3px rgba(18,122,95,.12);background:#fff}
+  .input input{
+    flex:1;border:0;background:transparent;outline:none;padding:14px 0;
+    font-family:var(--num);font-size:22px;font-weight:700;color:var(--ink);
+    font-variant-numeric:tabular-nums;text-align:left;direction:ltr;min-width:0;
+  }
+  .input .unit{font-size:13px;color:var(--muted);font-weight:600;white-space:nowrap}
+  .hint{font-size:12px;color:#7b8b86;margin-top:6px;line-height:1.5}
+  .check{display:flex;gap:10px;align-items:flex-start;background:#f7faf9;border:1px solid var(--line);
+    border-radius:13px;padding:12px 14px;cursor:pointer}
+  .check input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--brand-2);flex:0 0 auto}
+  .check span{font-size:14px;font-weight:600}
+  .check small{display:block;font-size:12px;color:#7b8b86;font-weight:500;line-height:1.5;margin-top:2px}
+
+  .net{background:linear-gradient(165deg,#0d4d3d,#127a5f);color:#fff;border-radius:18px;
+    padding:20px 18px;margin-top:14px;box-shadow:0 12px 28px rgba(13,77,61,.28)}
+  .net .k{font-size:13px;color:#c9e3da;font-weight:600}
+  .net .v{font-family:var(--num);font-size:40px;font-weight:800;line-height:1.25;
+    font-variant-numeric:tabular-nums;direction:ltr;text-align:right;margin-top:2px}
+  .net .v small{font-size:16px;font-weight:600;opacity:.8;margin-left:6px}
+  .net .sub{font-size:12px;color:#bfdcd2;margin-top:6px}
+
+  table.rows{width:100%;border-collapse:collapse}
+  table.rows td{padding:10px 0;border-bottom:1px solid #eef3f1;font-size:14px;vertical-align:middle}
+  table.rows tr:last-child td{border-bottom:0}
+  table.rows td.k{color:var(--muted)}
+  table.rows td.v{text-align:left;font-family:var(--num);font-weight:700;font-variant-numeric:tabular-nums;
+    direction:ltr;white-space:nowrap}
+  table.rows tr.total td{border-top:2px solid var(--line);border-bottom:0;padding-top:12px;font-weight:800}
+  table.rows tr.total td.k{color:var(--ink)}
+  .neg{color:#a03b2c}
+
+  ol.steps{margin:0;padding:0;list-style:none;counter-reset:s}
+  ol.steps li{counter-increment:s;position:relative;padding:0 0 14px 0;margin-right:34px;font-size:14px}
+  ol.steps li::before{
+    content:counter(s);position:absolute;right:-34px;top:1px;
+    width:24px;height:24px;border-radius:8px;background:var(--chip);color:var(--brand);
+    font-family:var(--num);font-size:13px;font-weight:700;display:grid;place-items:center;
+  }
+  ol.steps li:last-child{padding-bottom:0}
+  .lbl{display:block;font-size:12.5px;color:var(--muted);font-weight:600}
+  .fx{display:block;font-family:var(--num);font-variant-numeric:tabular-nums;
+    unicode-bidi:isolate;font-size:15.5px;font-weight:700;text-align:right;margin-top:1px}
+  .fx small{font-size:11.5px;font-weight:500;color:#7b8b86}
+  .note{font-size:12px;color:#7b8b86;margin-top:10px;line-height:1.6}
+  table.br{width:100%;border-collapse:collapse;margin-top:12px;font-size:13px}
+  table.br th{background:#f2f7f5;color:var(--muted);font-weight:600;font-size:12px;padding:8px 6px;text-align:right}
+  table.br td{padding:8px 6px;border-top:1px solid #eef3f1;font-family:var(--num);
+    font-variant-numeric:tabular-nums;text-align:right;direction:ltr}
+  table.br th.c,table.br td.c{text-align:center}
+  table.br tr.active td{background:var(--gold-bg);font-weight:700}
+
+  details.src summary{cursor:pointer;font-weight:700;font-size:14px;color:var(--brand);list-style:none}
+  details.src summary::-webkit-details-marker{display:none}
+  details.src summary::after{content:" +";color:var(--muted);font-weight:400}
+  details.src[open] summary::after{content:" −"}
+  .src-list{margin:14px 0 0;padding:0;list-style:none;font-size:13px}
+  .src-list li{padding:10px 0;border-top:1px solid #eef3f1;line-height:1.65}
+  .src-list b{display:block;font-size:13px;color:var(--ink)}
+  .src-list span{color:var(--muted);font-size:12px}
+  .src-list a{color:var(--brand-2);text-decoration:none;word-break:break-all;font-size:11.5px;direction:ltr;display:inline-block}
+  .foot{text-align:center;font-size:11.5px;color:#8b9a95;margin-top:22px;line-height:1.8}
+  @media print{body{background:#fff}header{display:none}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="logo">%</div>
+    <div>
+      <h1>احسب مرتبك</h1>
+      <p>تأمينات + ضريبة كسب العمل + الصافي · قواعد 2026</p>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="card">
+    <h2>بيانات المرتب</h2>
+
+    <div class="field">
+      <label for="basic">المرتب الأساسي</label>
+      <div class="input">
+        <input id="basic" type="number" inputmode="decimal" min="0" step="50" value="8000" aria-label="المرتب الأساسي">
+        <span class="unit">جنيه / شهر</span>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="allow">البدلات والحوافز</label>
+      <div class="input">
+        <input id="allow" type="number" inputmode="decimal" min="0" step="50" value="2000" aria-label="البدلات والحوافز">
+        <span class="unit">جنيه / شهر</span>
+      </div>
+      <div class="hint">أي مبلغ ثابت غير الأساسي: حوافز، بدلات، مكافأة شهرية.</div>
+    </div>
+
+    <label class="check" for="insAllow">
+      <input id="insAllow" type="checkbox" checked>
+      <span>البدلات داخلة في أجر التأمين
+        <small>لو بدلاتك من النوع المعفى من التأمين (زي بدل سكن أو انتقال) شيل العلامة، والتأمين يتحسب على الأساسي بس.</small>
+      </span>
+    </label>
+  </section>
+
+  <section class="net" aria-live="polite">
+    <div class="k">الصافي في إيدك</div>
+    <div class="v" id="net">—</div>
+    <div class="sub" id="netSub">—</div>
+  </section>
+
+  <section class="card">
+    <h2>الاستقطاعات</h2>
+    <table class="rows">
+      <tr><td class="k">إجمالي المرتب</td><td class="v" id="rGross">—</td></tr>
+      <tr><td class="k">أجر التأمين الخاضع</td><td class="v" id="rInsBase">—</td></tr>
+      <tr><td class="k">تأمينات اجتماعية (حصة العامل <span dir="ltr">11%</span>)</td><td class="v neg" id="rIns">—</td></tr>
+      <tr><td class="k">ضريبة كسب العمل</td><td class="v neg" id="rTax">—</td></tr>
+      <tr><td class="k">صندوق الشهداء (<span dir="ltr">0.05%</span>)</td><td class="v neg" id="rMar">—</td></tr>
+      <tr class="total"><td class="k">الصافي</td><td class="v" id="rNet">—</td></tr>
+    </table>
+    <div class="note" id="capNote" hidden></div>
+    <div class="note" id="marNote"></div>
+  </section>
+
+  <section class="card">
+    <h2>خطوات الحساب <span style="font-weight:500;font-size:12px;color:#7b8b86">— كل المبالغ بالجنيه</span></h2>
+    <ol class="steps" id="steps"></ol>
+    <table class="br" id="brTable"></table>
+    <div class="note">الضريبة تُحسب على الدخل السنوي، والقانون بيقرّب صافي الدخل السنوي لأقرب 10 جنيهات أقل قبل تطبيق الشرائح.</div>
+  </section>
+
+  <section class="card">
+    <details class="src">
+      <summary>المصادر والقواعد المستخدمة</summary>
+      <ul class="src-list">
+        <li>
+          <b>شرائح ضريبة كسب العمل <span dir="ltr">0% / 10% / 15% / 20% / 22.5% / 25% / 27.5%</span></b>
+          <span>قانون الضريبة على الدخل 91 لسنة 2005، المادة 8 بعد تعديلها بالقانون 7 لسنة 2024 — الجريدة الرسمية العدد 7 مكرر (أ) في 21 فبراير 2024، ويُعمل بها على المرتبات من أول الشهر التالي للنشر.</span>
+          <a href="https://www.eta.gov.eg/sites/default/files/2024-03/law_no.7-2024.pdf">eta.gov.eg — قانون 7 لسنة 2024</a>
+        </li>
+        <li>
+          <b>الإعفاء الشخصي <span dir="ltr">20,000</span> جنيه سنويًا</b>
+          <span>نفس القانون، المادة 13 بند 1 بعد التعديل (كان 9,000 جنيه).</span>
+        </li>
+        <li>
+          <b>قاعدة الشرائح لأصحاب الدخول الأعلى</b>
+          <span>المادة 8 نفسها: اللي صافي دخله السنوي فوق 600 ألف جنيه مابياخدش الشريحة المعفاة (<span dir="ltr">0%</span>)، وفوق 700 ألف مابياخدش شريحة <span dir="ltr">10%</span>، وفوق 800 ألف مابياخدش <span dir="ltr">15%</span>، وفوق 900 ألف مابياخدش <span dir="ltr">20%</span>، وفوق 1.2 مليون مابياخدش <span dir="ltr">22.5%</span>. الجدول في التطبيق بيمشي على نفس القاعدة.</span>
+        </li>
+        <li>
+          <b>حصة العامل في التأمينات <span dir="ltr">11%</span></b>
+          <span>قانون التأمينات الاجتماعية والمعاشات 148 لسنة 2019 (<span dir="ltr">المادة 19: 9% + 1% + 1% = 11%</span> من أجر الاشتراك: شيخوخة + مرض + بطالة).</span>
+          <a href="https://taxsummaries.pwc.com/egypt/individual/other-taxes">PwC — Egypt, Other taxes (مراجعة 17 أغسطس 2026)</a>
+        </li>
+        <li>
+          <b>الحد الأدنى والأقصى لأجر الاشتراك في 2026: <span dir="ltr">2,700</span> و <span dir="ltr">16,700</span> جنيه</b>
+          <span>الهيئة القومية للتأمين الاجتماعي، خبر 30 نوفمبر 2025، ساري من 1 يناير 2026.</span>
+          <a href="https://www.nosi.gov.eg/ar/News/Pages/2025-11-30.aspx">nosi.gov.eg — رفع الحدين الأدنى والأقصى 2026</a>
+        </li>
+        <li>
+          <b>صندوق الشهداء <span dir="ltr">0.05%</span> من إجمالي المرتب</b>
+          <span>قانون 4 لسنة 2021، يُخصم من العامل شهريًا.</span>
+          <a href="https://taxsummaries.pwc.com/egypt/individual/other-taxes">PwC — Egypt, Other taxes</a>
+        </li>
+        <li>
+          <b>تنبيه للتحديث القادم</b>
+          <span>من 1 يناير 2027: حصة العامل تبقى <span dir="ltr">11.5%</span>، والحد الأدنى <span dir="ltr">3,200</span> والأقصى <span dir="ltr">19,300</span> جنيه. التطبيق ده محسوب على قواعد 2026.</span>
+        </li>
+      </ul>
+    </details>
+  </section>
+
+  <p class="foot">
+    مفيش إنترنت ومفيش جمع بيانات. الأرقام بتتحفظ على جهازك بس.<br>
+    النتيجة تقديرية للحساب السريع، ومسير المرتب الرسمي ممكن يختلف لو فيه بدلات معفاة أو إعفاءات شخصية إضافية.
+  </p>
+</main>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ===== القواعد — كل رقم هنا له مصدر في قسم المصادر ===== */
+  var RULES = {
+    version: "2026",
+    insRate: 0.11,          // حصة العامل — قانون 148/2019
+    insMin: 2700,           // NOSI 30/11/2025 — ساري 1/1/2026
+    insMax: 16700,
+    exemption: 20000,       // قانون 7/2024 — مادة 13
+    martyrs: 0.0005         // قانون 4/2021
+  };
+
+  /* جدول المادة 8 من قانون 91/2005 بعد تعديل 7/2024.
+     كل مجموعة = الشرائح المطبقة على صافي الدخل السنوي في حدودها. */
+  var SCHEDULES = [
+    { upTo: 600000, rows: [[0,40000,0],[40000,55000,.10],[55000,70000,.15],[70000,200000,.20],[200000,400000,.225],[400000,Infinity,.25]] },
+    { upTo: 700000, rows: [[0,55000,.10],[55000,70000,.15],[70000,200000,.20],[200000,400000,.225],[400000,Infinity,.25]] },
+    { upTo: 800000, rows: [[0,70000,.15],[70000,200000,.20],[200000,400000,.225],[400000,Infinity,.25]] },
+    { upTo: 900000, rows: [[0,200000,.20],[200000,400000,.225],[400000,Infinity,.25]] },
+    { upTo: 1200000, rows: [[0,400000,.225],[400000,Infinity,.25]] },
+    { upTo: Infinity, rows: [[0,1200000,.25],[1200000,Infinity,.275]] }
+  ];
+
+  function scheduleFor(base){
+    for (var i=0;i<SCHEDULES.length;i++){ if (base <= SCHEDULES[i].upTo) return SCHEDULES[i]; }
+    return SCHEDULES[SCHEDULES.length-1];
+  }
+
+  /* تقريب صافي الدخل السنوي لأقرب 10 جنيهات أقل (نص المادة 8) */
+  function floor10(n){ return Math.floor(n/10)*10; }
+
+  function annualTax(base){
+    var s = scheduleFor(base), out = [], total = 0;
+    s.rows.forEach(function(r){
+      var from = r[0], to = r[1], rate = r[2];
+      var part = Math.max(0, Math.min(base, to) - from);
+      if (part > 0){
+        var t = part * rate;
+        total += t;
+        out.push({from:from, to:Math.min(base,to), rate:rate, part:part, tax:t});
+      }
+    });
+    return {total: total, parts: out, schedule: s};
+  }
+
+  /* ===== أدوات عرض ===== */
+  var nf0 = new Intl.NumberFormat('en-US', {maximumFractionDigits:0});
+  var nf2 = new Intl.NumberFormat('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
+
+  function r2(n){ return Math.round(n*100)/100; }
+  function money(n){ return nf2.format(r2(n)); }
+  function num(n){ return nf0.format(Math.round(n)); }
+  function pctLabel(r){
+    var p = r*100;
+    return (p % 1 === 0 ? String(p) : p.toFixed(1)) + '%';
+  }
+  function el(id){ return document.getElementById(id); }
+  function fx(html){ return '<span class="fx" dir="ltr">' + html + '</span>'; }
+
+  /* ===== الحساب ===== */
+  function compute(){
+    var basic = Math.max(0, parseFloat(el('basic').value) || 0);
+    var allow = Math.max(0, parseFloat(el('allow').value) || 0);
+    var insAllow = el('insAllow').checked;
+
+    var gross = basic + allow;
+
+    // أجر التأمين: الأساسي + البدلات لو خاضعة، محصور بين الحد الأدنى والأقصى
+    var rawInsBase = insAllow ? gross : basic;
+    var insBase = Math.min(RULES.insMax, Math.max(RULES.insMin, rawInsBase));
+    var ins = r2(insBase * RULES.insRate);
+
+    var annualGross = gross * 12;
+    var annualIns = ins * 12;
+    var taxableRaw = Math.max(0, annualGross - annualIns - RULES.exemption);
+    var taxable = floor10(taxableRaw);
+    var tax = annualTax(taxable);
+    var monthlyTax = r2(tax.total / 12);
+    var martyrs = r2(gross * RULES.martyrs);
+    var net = r2(gross - ins - monthlyTax - martyrs);
+
+    return {
+      basic:basic, allow:allow, insAllow:insAllow, gross:gross,
+      rawInsBase:rawInsBase, insBase:insBase, ins:ins,
+      annualGross:annualGross, annualIns:annualIns,
+      exemption:RULES.exemption, taxableRaw:taxableRaw, taxable:taxable,
+      parts:tax.parts, schedule:tax.schedule,
+      annualTax:tax.total, monthlyTax:monthlyTax,
+      martyrs:martyrs, net:net
+    };
+  }
+
+  /* ===== العرض ===== */
+  function render(){
+    var r = compute();
+
+    el('net').innerHTML = money(r.net) + ' <small>جنيه</small>';
+    el('netSub').textContent = 'من إجمالي ' + money(r.gross) + ' جنيه — استقطاع ' + money(r.ins + r.monthlyTax + r.martyrs) + ' جنيه';
+
+    el('rGross').textContent = money(r.gross);
+    el('rInsBase').textContent = money(r.insBase);
+    el('rIns').textContent = money(r.ins);
+    el('rTax').textContent = money(r.monthlyTax);
+    el('rMar').textContent = money(r.martyrs);
+    el('rNet').textContent = money(r.net);
+
+    var cap = el('capNote'), capMsg = '';
+    if (r.rawInsBase > RULES.insMax){
+      capMsg = 'أجر التأمين اتحدد بالحد الأقصى ' + num(RULES.insMax) + ' جنيه، فأي مبلغ فوق كده مابيدخلش في التأمين.';
+    } else if (r.rawInsBase > 0 && r.rawInsBase < RULES.insMin){
+      capMsg = 'أجر التأمين اتحدد بالحد الأدنى ' + num(RULES.insMin) + ' جنيه، والتأمين محسوب على الحد الأدنى.';
+    }
+    cap.hidden = !capMsg;
+    cap.textContent = capMsg;
+
+    var mar = el('marNote');
+    mar.textContent = 'بعض الشروحات بتستبعد صندوق الشهداء، والفرق ' + money(r.martyrs) +
+      ' جنيه في الشهر (يعني الصافي ' + money(r.net + r.martyrs) + ' بدل ' + money(r.net) + ').';
+
+    // خطوات الحساب
+    function step(label, eq, note){
+      return '<li><span class="lbl">' + label + '</span><span class="fx" dir="ltr">' + eq + '</span>' +
+             (note ? '<span class="lbl" style="margin-top:2px">' + note + '</span>' : '') + '</li>';
+    }
+    var s = [];
+    s.push(step('إجمالي المرتب', num(r.basic) + ' + ' + num(r.allow) + ' = <b>' + num(r.gross) + '</b>'));
+    s.push(step('أجر التأمين الخاضع', '<b>' + num(r.insBase) + '</b>', 'بين الحد الأدنى ' + num(RULES.insMin) + ' والأقصى ' + num(RULES.insMax)));
+    s.push(step('التأمينات الشهرية (حصة العامل)', num(r.insBase) + ' × 11% = <b>' + money(r.ins) + '</b>'));
+    s.push(step('الدخل السنوي', num(r.gross) + ' × 12 = <b>' + num(r.annualGross) + '</b>'));
+    s.push(step('الدخل الخاضع للضريبة', num(r.annualGross) + ' − ' + num(r.annualIns) + ' − ' + num(r.exemption) + ' = <b>' + num(r.taxable) + '</b>'));
+    s.push(step('الضريبة السنوية على الشرائح', '<b>' + money(r.annualTax) + '</b>'));
+    s.push(step('الضريبة الشهرية', money(r.annualTax) + ' ÷ 12 = <b>' + money(r.monthlyTax) + '</b>'));
+    s.push(step('صندوق الشهداء', num(r.gross) + ' × 0.05% = <b>' + money(r.martyrs) + '</b>'));
+    s.push(step('الصافي', num(r.gross) + ' − ' + money(r.ins) + ' − ' + money(r.monthlyTax) + ' − ' + money(r.martyrs) + ' = <b>' + money(r.net) + '</b>'));
+
+    el('steps').innerHTML = s.join('');
+
+    // جدول الشرائح المستخدمة
+    var rows = r.parts.map(function(p){
+      var range = num(p.from) + ' – ' + (p.to === Infinity ? 'ما زاد' : num(p.to));
+      return '<tr><td>' + range + '</td>' +
+             '<td class="c">' + pctLabel(p.rate) + '</td>' +
+             '<td>' + num(p.part) + '</td>' +
+             '<td>' + money(p.tax) + '</td></tr>';
+    }).join('');
+    el('brTable').innerHTML =
+      '<tr><th>الشريحة (سنوي)</th><th class="c">النسبة</th><th>المبلغ</th><th>الضريبة</th></tr>' + rows +
+      '<tr class="active"><td>الإجمالي</td><td class="c">—</td><td>' + num(r.taxable) + '</td><td>' + money(r.annualTax) + '</td></tr>';
+
+    // حفظ آخر إدخال على الجهاز بس
+    try{
+      localStorage.setItem('ahsib-martabak', JSON.stringify({
+        basic:el('basic').value, allow:el('allow').value, insAllow:el('insAllow').checked
+      }));
+    }catch(e){}
+  }
+
+  /* استرجاع آخر إدخال */
+  try{
+    var saved = localStorage.getItem('ahsib-martabak');
+    if (saved){
+      var d = JSON.parse(saved);
+      if (d.basic !== undefined) el('basic').value = d.basic;
+      if (d.allow !== undefined) el('allow').value = d.allow;
+      el('insAllow').checked = !!d.insAllow;
+    }
+  }catch(e){}
+
+  /* أرقام جاهزة من الرابط: ?basic=8000&allow=2000&ins=0 */
+  try{
+    var q = new URLSearchParams(location.search);
+    if (q.has('basic')) el('basic').value = q.get('basic');
+    if (q.has('allow')) el('allow').value = q.get('allow');
+    if (q.has('ins')) el('insAllow').checked = q.get('ins') !== '0';
+  }catch(e){}
+
+  ['basic','allow','insAllow'].forEach(function(id){
+    el(id).addEventListener('input', render);
+    el(id).addEventListener('change', render);
+  });
+
+  render();
+
+  // تسجيل service worker لما التطبيق يبقى على رابط (مش ملف محلي)
+  if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0){
+    window.addEventListener('load', function(){
+      navigator.serviceWorker.register('sw.js').catch(function(){});
+    });
+  }
+})();
+</script>
+</body>
+</html>
