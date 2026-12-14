@@ -3,8 +3,9 @@
 // الفيديوهات: url = لينك الفيديو أو الشورت.
 
 window.SHEETS_DATA = {
-  lastUpdated: "٩ ديسمبر ٢٠٢٦",
+  lastUpdated: "١٤ ديسمبر ٢٠٢٦",
   channelUrl: "https://www.youtube.com/@ElbazAccounting",
+  videoCount: 50,
 
   sheets: [
     {
@@ -31,6 +32,14 @@ window.SHEETS_DATA = {
   ],
 
   longVideos: [
+    { title: "أول فاتورة في أودو والقيد اتكتب لوحده | أودو للمحاسبين بالعربي ١", meta: "4:00", url: "https://www.youtube.com/watch?v=pX2GVN6m9WI" },
+    { title: "ميزانية كافيه شهرية على الإكسل | ليه يناير بيقفل على ١٣٨ جنيه وفبراير خسارة", meta: "7:56", url: "https://www.youtube.com/watch?v=XWIFKeZKc4g" },
+    { title: "مرتب 10,000: ليه بيوصلك 8,307 وإزاي تتأكد إن شيت المرتب مظبوط", meta: "5:18", url: "https://www.youtube.com/watch?v=Om5d5FGWNRQ" },
+    { title: "قصة قيد | تيسكو: قيد واحد مسح ٢.١٦ مليار جنيه في يوم", meta: "5:04", url: "https://www.youtube.com/watch?v=FOi1Vjb8avg" },
+    { title: "درس محاسبة مع الباز — القناة في دقيقة", meta: "1:01", url: "https://www.youtube.com/watch?v=KfWRwT35ZzQ" },
+    { title: "برنامج حسابات كافيهات على الإكسل من الصفر | ١٠١ صنف في اليوم ومكسب ٥,٤٩٦ جنيه", meta: "8:17", url: "https://www.youtube.com/watch?v=Oc2Mx4rzzbk" },
+    { title: "SUBTOTAL: ٩ ولا ١٠٩؟ و٥ أخطاء بتضرب أرقام تقاريرك | إكسل للمحاسبين", meta: "4:28", url: "https://www.youtube.com/watch?v=eh7iIVQvUWs" },
+    { title: "بضاعة آخر المدة: من كشف الجرد للقيد خطوة بخطوة | إكسل للمحاسبين", meta: "4:18", url: "https://www.youtube.com/watch?v=91qckZn8g-A" },
     { title: "الفاتورة الوهمية: إزاي تحمي نفسك قبل ما الضرايب تسألك؟", meta: "4:50", url: "https://www.youtube.com/watch?v=VlhILeGHA5E" },
     { title: "امتحان محاسبة مالية ١ كامل محلول بالأرقام | مراجعة ليلة الامتحان | أولى تجارة", meta: "5:55", url: "https://www.youtube.com/watch?v=kfbH7jXQoVM" },
     { title: "واحد ولا تلاتة ولا خمسة في المية؟ ضريبة الخصم والإضافة على فاتورة المورد", meta: "3:50", url: "https://www.youtube.com/watch?v=7q05SxqV29E" },
@@ -46,6 +55,11 @@ window.SHEETS_DATA = {
   ],
 
   shorts: [
+    { title: "اتعلمت النهاردة #١ — الأصول والالتزامات", url: "https://www.youtube.com/shorts/wM1lq1m0O64" },
+    { title: "مدين ولا دائن؟ سؤال بيوقّعك في الامتحان | القيد المزدوج", url: "https://www.youtube.com/shorts/7WGH3QBKmK8" },
+    { title: "ميزانية الكافيه: يناير بيقفل على ١٣٨ جنيه ليه؟", url: "https://www.youtube.com/shorts/zg-lpk5TM0k" },
+    { title: "قيد بضاعة آخر المدة في سطر واحد — وإيه اللي يحصل لو ماديتوش", url: "https://www.youtube.com/shorts/-MbiQIleAhw" },
+    { title: "تسوية كسب العمل: ليه بيرجعلك فرق ضريبة في آخر السنة؟", url: "https://www.youtube.com/shorts/cEjL7aKgUSU" },
     { title: "القناة دي بتعمل إيه؟", url: "https://www.youtube.com/shorts/tl5CXmhCpRA" },
     { title: "إقرار الضريبة اتأخر؟ الغرامة بتبدأ من 3 آلاف", url: "https://www.youtube.com/shorts/JfBLXYtdWiU" },
     { title: "٣ حيل ذكاء اصطناعي بتخلص شغل المحاسب في نص الوقت", url: "https://www.youtube.com/shorts/WwatdIcLX1U" },
