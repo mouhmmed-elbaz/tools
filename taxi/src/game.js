@@ -114,6 +114,9 @@
       g.lanes = [];
       for (let i = 0; i < g.laneCount; i++) g.lanes.push(g.roadX + g.laneW * (i + 0.5));
       const pw = clamp(g.laneW * 0.68, 44, 86);
+      const hr = document.querySelector(".hud-row");
+      const hrBottom = hr ? hr.getBoundingClientRect().bottom : 0;
+      g.top = Math.max(70, Math.round(hrBottom + 34));
       g.player.w = pw;
       g.player.h = pw * 1.55;
       g.player.y = H - Math.max(150, H * 0.22);
@@ -242,34 +245,37 @@
   function drawRoad() {
     // رصيف
     ctx.fillStyle = "#2a3b3a";
-    ctx.fillRect(0, 0, W, H);
+    ctx.fillRect(0, G.top, W, H - G.top);
     // أسفلت
     const grad = ctx.createLinearGradient(G.roadX, 0, G.roadX + G.roadW, 0);
     grad.addColorStop(0, "#3b4744"); grad.addColorStop(0.5, "#454f4b"); grad.addColorStop(1, "#3b4744");
     ctx.fillStyle = grad;
-    ctx.fillRect(G.roadX, 0, G.roadW, H);
+    ctx.fillRect(G.roadX, G.top, G.roadW, H - G.top);
     // خطوط الحواف
     ctx.fillStyle = "#e9e2c9";
-    ctx.fillRect(G.roadX + 3, 0, 3, H);
-    ctx.fillRect(G.roadX + G.roadW - 6, 0, 3, H);
+    ctx.fillRect(G.roadX + 3, G.top, 3, H - G.top);
+    ctx.fillRect(G.roadX + G.roadW - 6, G.top, 3, H - G.top);
     // خطوط منتصف الحارات
     ctx.fillStyle = "rgba(233,226,201,.5)";
     const dashH = 34, gap = 30;
     const off = (G.scroll % (dashH + gap));
     for (let i = 1; i < G.laneCount; i++) {
       const x = G.roadX + G.laneW * i - 1.5;
-      for (let y = -dashH + off; y < H; y += dashH + gap) ctx.fillRect(x, y, 3, dashH);
+      for (let y = G.top - dashH + off; y < H; y += dashH + gap) {
+        const yy = Math.max(y, G.top);
+        ctx.fillRect(x, yy, 3, Math.min(dashH, y + dashH - yy));
+      }
     }
     // رصيف جانبي + مبانٍ + نخل
     const sw = G.roadX;
     ctx.fillStyle = "#2b3a37";
-    ctx.fillRect(0, 0, sw, H);
-    ctx.fillRect(G.roadX + G.roadW, 0, W - G.roadX - G.roadW, H);
+    ctx.fillRect(0, G.top, sw, H - G.top);
+    ctx.fillRect(G.roadX + G.roadW, G.top, W - G.roadX - G.roadW, H - G.top);
     if (sw > 12) {
       const period = 150;
       const off2 = ((G.sideScroll % period) + period) % period;
       let idx = 0;
-      for (let y = -period + off2; y < H + period; y += period) {
+      for (let y = G.top - period + off2; y < H + period; y += period) {
         for (let side = 0; side < 2; side++) {
           const bw = sw - 8;
           const bx = side === 0 ? 4 : G.roadX + G.roadW + 4;
@@ -326,8 +332,8 @@
         idx++;
       }
       ctx.fillStyle = "rgba(233,226,201,.45)";
-      ctx.fillRect(sw - 4, 0, 3, H);
-      ctx.fillRect(G.roadX + G.roadW + 1, 0, 3, H);
+      ctx.fillRect(sw - 4, G.top, 3, H - G.top);
+      ctx.fillRect(G.roadX + G.roadW + 1, G.top, 3, H - G.top);
     }
   }
 
@@ -361,7 +367,7 @@
       const w = G.laneW * (kind === "bus" ? 0.86 : 0.7);
       const h = w * (kind === "bus" ? 1.75 : 1.62);
       G.cars.push({
-        x: G.lanes[li], y: -h - rnd(0, 40), w, h, kind,
+        x: G.lanes[li], y: G.top - h - rnd(0, 40), w, h, kind,
         rel: kind === "bus" ? rnd(-40, 10) : rnd(-70, 60),
         variant: kind === "bus" ? "bus" : pick(["red", "red", "blue", "green", "white"]),
         passed: false, near: false, wob: rnd(0, 6.28),
@@ -374,7 +380,7 @@
     const n = 3 + ((Math.random() * 3) | 0);
     const w = G.laneW * 0.34;
     for (let i = 0; i < n; i++) {
-      G.coins.push({ x: G.lanes[li], y: -30 - i * (w * 1.5), w, taken: false, t: rnd(0, 6.28) });
+      G.coins.push({ x: G.lanes[li], y: G.top - 30 - i * (w * 1.5), w, taken: false, t: rnd(0, 6.28) });
     }
   }
 
@@ -382,7 +388,7 @@
     if (G.paxState !== "none") return;
     const li = (Math.random() * G.laneCount) | 0;
     const w = G.laneW * 0.5;
-    G.pax = { x: G.lanes[li], y: -60, w, h: w * 1.25, t: 0 };
+    G.pax = { x: G.lanes[li], y: G.top - 60, w, h: w * 1.25, t: 0 };
     G.paxState = "waiting";
   }
 
@@ -496,7 +502,7 @@
       el.paxFill.style.width = clamp((G.paxProgress / G.paxTarget) * 100, 0, 100) + "%";
       if (G.paxProgress >= G.paxTarget) {
         // منطقة الوصول ظهرت — نستخدم شريط يتحرك مع العالم
-        if (!G.dest) G.dest = { y: -120 };
+        if (!G.dest) G.dest = { y: G.top - 120 };
       }
       if (G.dest) {
         G.dest.y += carSpeed * dt;
@@ -575,6 +581,15 @@
     if (G.shake > 0.5) {
       ctx.translate(rnd(-G.shake, G.shake) * 0.5, rnd(-G.shake, G.shake) * 0.5);
     }
+    // شريط الهيدر (بره الطريق)
+    const hb = ctx.createLinearGradient(0, 0, 0, G.top);
+    hb.addColorStop(0, "#0a2626"); hb.addColorStop(1, "#123c39");
+    ctx.fillStyle = hb;
+    ctx.fillRect(0, 0, W, G.top);
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, G.top, W, H - G.top);
+    ctx.clip();
     drawRoad();
     drawNight();
 
@@ -651,6 +666,7 @@
       ctx.fillText(q.text, q.x, q.y);
     }
     ctx.globalAlpha = 1;
+    ctx.restore();
     ctx.restore();
     // فينييت
     const vg = ctx.createRadialGradient(W / 2, H * 0.55, Math.min(W, H) * 0.34, W / 2, H * 0.55, Math.max(W, H) * 0.78);
