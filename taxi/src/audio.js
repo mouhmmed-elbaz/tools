@@ -178,12 +178,33 @@
   };
 
   /* ---------- موسيقى ---------- */
-  // مقام حجاز على D: D Eb F# G A Bb C
-  const SCALE = [293.66, 311.13, 369.99, 392.0, 440.0, 466.16, 523.25];
-  const BASS = [146.83, 146.83, 110.0, 123.47];
-  const LEAD = [0, 2, 3, 4, 3, 2, 4, 5, 4, 2, 0, 2, 3, 1, 0, -1];
-  const BPM = 100;
-  const STEP = 60 / BPM / 2;
+  /* ---------- موسيقى: تراك لكل حي ---------- */
+  const TRACKS = [
+    { // وسط البلد — حجاز على D، مزاج مدينة سريعة
+      scale: [293.66, 311.13, 369.99, 392.0, 440.0, 466.16, 523.25],
+      bass: [146.83, 146.83, 110.0, 123.47],
+      lead: [0, 2, 3, 4, 3, 2, 4, 5, 4, 2, 0, 2, 3, 1, 0, -1],
+      bpm: 104, leadType: "triangle", bassType: "sawtooth", drums: 1, leadGain: 0.13,
+    },
+    { // كورنيش النيل — نهاوند على A، مزاج هادي
+      scale: [220.0, 246.94, 261.63, 293.66, 329.63, 349.23, 392.0],
+      bass: [110.0, 110.0, 130.81, 98.0],
+      lead: [0, 2, 4, 3, 2, 0, 2, 4, 5, 4, 2, 1, 0, -1, -1, -1],
+      bpm: 86, leadType: "sine", bassType: "triangle", drums: 0, leadGain: 0.16,
+    },
+    { // شوارع ضيقة — بياتي على E، مزاج حواري مشدود
+      scale: [329.63, 349.23, 392.0, 440.0, 493.88, 523.25, 587.33],
+      bass: [164.81, 164.81, 146.83, 130.81],
+      lead: [0, 1, 3, 2, 0, 3, 4, 3, 2, 0, 1, 0, 3, 2, 1, 0],
+      bpm: 118, leadType: "square", bassType: "sawtooth", drums: 2, leadGain: 0.11,
+    },
+  ];
+  A.mus = TRACKS[0];
+  A.musicDistrict = function (i) {
+    A.mus = TRACKS[((i % TRACKS.length) + TRACKS.length) % TRACKS.length];
+    A.step = 0;
+    if (A.ctx) A.nextNoteTime = A.ctx.currentTime + 0.05;
+  };
 
   function pluck(freq, t, dur, gain, type) {
     const o = A.ctx.createOscillator();
@@ -225,24 +246,94 @@
 
   function scheduler() {
     if (!A.ctx) return;
+    const M = A.mus;
+    const stepDur = 60 / M.bpm / 2;
     while (A.nextNoteTime < A.ctx.currentTime + 0.25) {
       const s = A.step % 16;
       const t = A.nextNoteTime;
       if (s % 4 === 0) drum(t, "kick");
       if (A.intensity >= 2 && s % 4 === 2) drum(t, "kick");
       if (s % 2 === 1) drum(t, "hat");
-      if (A.intensity >= 1 && s % 2 === 0) drum(t, "hat");
+      if (M.drums >= 1 && A.intensity >= 1 && s % 2 === 0) drum(t, "hat");
       if (s === 6 || s === 14) drum(t, "snare");
       if (A.intensity >= 2 && (s === 3 || s === 11)) drum(t, "snare");
-      if (s % 4 === 0) pluck(BASS[Math.floor(s / 4) % 4], t, 0.42, 0.26, "sawtooth");
-      const n = LEAD[s];
-      if (n >= 0) pluck(SCALE[n] * 2, t, 0.26, 0.13, "triangle");
-      if (s === 8) pluck(SCALE[4] * 2, t, 0.5, 0.09, "sine");
-      if (A.intensity >= 1 && s % 8 === 6) pluck(SCALE[2] * 2, t, 0.22, 0.08, "triangle");
-      A.nextNoteTime += STEP;
+      if (M.drums >= 2 && (s === 5 || s === 13)) drum(t, "snare");
+      if (s % 4 === 0) pluck(M.bass[Math.floor(s / 4) % 4], t, 0.42, 0.26, M.bassType);
+      const n = M.lead[s];
+      if (n >= 0) pluck(M.scale[n] * 2, t, 0.26, M.leadGain, M.leadType);
+      if (s === 8) pluck(M.scale[4] * 2, t, 0.5, 0.09, "sine");
+      if (A.intensity >= 1 && s % 8 === 6) pluck(M.scale[2] * 2, t, 0.22, 0.08, M.leadType);
+      A.nextNoteTime += stepDur;
       A.step++;
     }
   }
+
+  /* ---------- مطر ومطب ومساحة ---------- */
+  let rainSrc = null, rainGain = null;
+  A.rainBed = function (level) {
+    if (!A.ctx) return;
+    if (!rainSrc) {
+      rainSrc = noise();
+      rainSrc.loop = true;
+      const f = A.ctx.createBiquadFilter();
+      f.type = "bandpass";
+      f.frequency.value = 1400;
+      f.Q.value = 0.6;
+      rainGain = A.ctx.createGain();
+      rainGain.gain.value = 0.0001;
+      rainSrc.connect(f); f.connect(rainGain); rainGain.connect(A.sfxGain);
+      rainSrc.start();
+    }
+    rainGain.gain.setTargetAtTime(level > 0 ? 0.02 + level * 0.10 : 0.0001, now(), 0.6);
+  };
+  A.bump = function () {
+    const t = now();
+    tone(78, 0.2, "sine", 0.34, t, 40);
+    if (!A.ctx) return;
+    const s = noise();
+    const f = A.ctx.createBiquadFilter();
+    f.type = "lowpass"; f.frequency.value = 900;
+    const g = A.ctx.createGain();
+    g.gain.setValueAtTime(0.22, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+    s.connect(f); f.connect(g); g.connect(A.sfxGain);
+    s.start(t); s.stop(t + 0.18);
+  };
+  A.wiper = function () {
+    if (!A.ctx) return;
+    const t = now();
+    const s = noise();
+    const f = A.ctx.createBiquadFilter();
+    f.type = "bandpass";
+    f.frequency.setValueAtTime(700, t);
+    f.frequency.linearRampToValueAtTime(2100, t + 0.22);
+    f.Q.value = 0.9;
+    const g = A.ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.05, t + 0.06);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.24);
+    s.connect(f); f.connect(g); g.connect(A.sfxGain);
+    s.start(t); s.stop(t + 0.26);
+  };
+  A.thunder = function () {
+    if (!A.ctx) return;
+    const t = now();
+    const s = noise();
+    const f = A.ctx.createBiquadFilter();
+    f.type = "lowpass";
+    f.frequency.setValueAtTime(400, t);
+    f.frequency.exponentialRampToValueAtTime(90, t + 1.6);
+    const g = A.ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.3, t + 0.2);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 1.8);
+    s.connect(f); f.connect(g); g.connect(A.sfxGain);
+    s.start(t); s.stop(t + 1.9);
+  };
+  A.districtIn = function () {
+    const t = now();
+    [392, 523, 659].forEach((f, i) => tone(f, 0.3, "triangle", 0.16, t + i * 0.09));
+  };
 
   A.intensity = 0;
   A.musicStage = function (n) {

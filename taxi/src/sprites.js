@@ -44,51 +44,65 @@
   /* ================= توك توك ================= */
   function tukTuk(body, roof) {
     const W = 120, H = 210, { c, x } = make(W, H);
-    shadow(x, W / 2 + 3, H - 18, 44, 13);
+    shadow(x, W / 2 + 3, H - 16, 46, 14);
 
-    // صندوق الركاب الخلفي
+    // العجل الخلفي (بارز)
+    x.fillStyle = "#161d1c";
+    roundRect(x, 2, 128, 16, 42, 8); x.fill();
+    roundRect(x, W - 18, 128, 16, 42, 8); x.fill();
+    // العجل الأمامي
+    roundRect(x, W / 2 - 8, 26, 16, 34, 8); x.fill();
+
+    // الشاسيه
+    x.fillStyle = "#2a3330";
+    roundRect(x, 14, 40, W - 28, 140, 18); x.fill();
+
+    // صندوق الركاب الخلفي (أعرض)
     x.fillStyle = body;
-    roundRect(x, 14, 96, W - 28, 96, 26); x.fill();
-    gloss(x, 14, 96, W - 28, 96, 26, 0.28);
+    roundRect(x, 10, 84, W - 20, 108, 22); x.fill();
+    gloss(x, 10, 84, W - 20, 108, 22, 0.30);
+    // فتحة الركاب الغامقة
+    x.fillStyle = "rgba(12,26,24,.55)";
+    roundRect(x, 20, 96, W - 40, 84, 14); x.fill();
+    // كرسيين
+    x.fillStyle = "#f0e6cf";
+    roundRect(x, 26, 112, 26, 34, 8); x.fill();
+    roundRect(x, W - 52, 112, 26, 34, 8); x.fill();
+    x.fillStyle = "rgba(0,0,0,.18)";
+    roundRect(x, 26, 112, 26, 10, 5); x.fill();
+    roundRect(x, W - 52, 112, 26, 10, 5); x.fill();
 
-    // الكابينة الأمامية (أضيق)
+    // الكابينة الأمامية
     x.fillStyle = body;
-    roundRect(x, 26, 22, W - 52, 84, 22); x.fill();
-    gloss(x, 26, 22, W - 52, 84, 22, 0.32);
-
+    roundRect(x, 22, 34, W - 44, 66, 20); x.fill();
+    gloss(x, 22, 34, W - 44, 66, 20, 0.34);
     // إزاز قدام
-    const gw = W - 64, gh = 26;
-    x.fillStyle = "#eaf7f4";
-    roundRect(x, (W - gw) / 2, 34, gw, gh, 8); x.fill();
-    gloss(x, (W - gw) / 2, 34, gw, gh, 8, 0.7);
+    x.fillStyle = "#dff3ef";
+    roundRect(x, 30, 40, W - 60, 22, 8); x.fill();
+    gloss(x, 30, 40, W - 60, 22, 8, 0.8);
+    // السواق
+    x.fillStyle = "#3a4a46";
+    roundRect(x, W / 2 - 13, 62, 26, 22, 8); x.fill();
+    x.fillStyle = "#d8a87c";
+    x.beginPath(); x.arc(W / 2, 70, 9, 0, 6.3); x.fill();
 
-    // سقف مظلل فوق الكابينة
+    // سقف القماش بلون الكانفاس
     x.fillStyle = roof;
-    roundRect(x, 24, 66, W - 48, 34, 14); x.fill();
-    gloss(x, 24, 66, W - 48, 34, 14, 0.5);
-    x.fillStyle = "rgba(255,255,255,.55)";
-    for (let i = 0; i < 4; i++) x.fillRect(30 + i * 16, 66, 5, 34);
+    roundRect(x, 16, 78, W - 32, 30, 10); x.fill();
+    gloss(x, 16, 78, W - 32, 30, 10, 0.55);
+    x.fillStyle = "rgba(0,0,0,.14)";
+    for (let i = 0; i < 5; i++) x.fillRect(22 + i * 16, 78, 3, 30);
 
-    // شباك الركاب الجانبي
-    x.fillStyle = "#dff2ee";
-    roundRect(x, 20, 108, 10, 56, 5); x.fill();
-    roundRect(x, W - 30, 108, 10, 56, 5); x.fill();
-
-    // عجل
-    x.fillStyle = "#1b2422";
-    roundRect(x, 6, 118, 12, 34, 6); x.fill();
-    roundRect(x, W - 18, 118, 12, 34, 6); x.fill();
-    x.fillStyle = "#2b3835";
-    roundRect(x, 34, 30, 10, 22, 5); x.fill();
-    roundRect(x, W - 44, 30, 10, 22, 5); x.fill();
-
-    // فانوس
-    x.fillStyle = "#fff4c4";
-    roundRect(x, W / 2 - 9, 20, 18, 9, 4); x.fill();
-    // إشارة خلفية
+    // فوانيس
+    x.fillStyle = "#fff6cf";
+    roundRect(x, W / 2 - 20, 32, 14, 8, 4); x.fill();
+    roundRect(x, W / 2 + 6, 32, 14, 8, 4); x.fill();
     x.fillStyle = "#e2603a";
-    roundRect(x, W / 2 - 14, H - 14, 12, 7, 3); x.fill();
-    roundRect(x, W / 2 + 2, H - 14, 12, 7, 3); x.fill();
+    roundRect(x, 18, H - 20, 14, 8, 4); x.fill();
+    roundRect(x, W - 32, H - 20, 14, 8, 4); x.fill();
+    // رقم/استيكر
+    x.fillStyle = "rgba(255,255,255,.35)";
+    roundRect(x, W / 2 - 14, 150, 28, 12, 5); x.fill();
     return c;
   }
 
