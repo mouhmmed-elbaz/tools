@@ -64,7 +64,7 @@ body{
 .pax-track{width:92px;height:7px;background:rgba(255,246,226,.22);border-radius:99px;overflow:hidden}
 #pax-fill{height:100%;width:0%;background:linear-gradient(90deg,#63d8c2,#ffc531);border-radius:99px;transition:width .12s linear}
 .pax-label{font-size:11px;font-weight:700;opacity:.9}
-.combo{position:absolute;top:44%;left:50%;transform:translate(-50%,-50%) scale(.7);font-size:30px;font-weight:900;color:var(--saffron);text-shadow:0 3px 0 #7a4b00,0 8px 18px rgba(0,0,0,.5);opacity:0;transition:opacity .18s,transform .18s;white-space:nowrap}
+.combo{position:absolute;top:calc(84px + var(--safe-t));left:50%;transform:translate(-50%,-50%) scale(.7);font-size:20px;font-weight:900;color:var(--saffron);background:rgba(6,26,26,.72);border:1px solid rgba(255,197,49,.45);border-radius:999px;padding:5px 14px;text-shadow:0 2px 0 rgba(0,0,0,.35);opacity:0;transition:opacity .18s,transform .18s;white-space:nowrap}
 .combo.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
 .icon-btn.pause{pointer-events:auto;width:36px;height:36px;border-radius:11px;flex:0 0 auto;padding:0}
 .icon-btn.pause svg{width:16px;height:16px;display:block;color:#fff6e2}
