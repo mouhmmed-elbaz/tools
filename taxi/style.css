@@ -54,7 +54,7 @@ body{
 .hearts{display:flex;gap:3px;padding:6px 8px}
 .hearts i{width:12px;height:12px;background:var(--terra);border-radius:3px;transform:rotate(45deg);display:block;transition:opacity .2s,transform .2s}
 .hearts i.off{opacity:.22;transform:rotate(45deg) scale(.7)}
-.passenger-bar{position:absolute;top:calc(50px + var(--safe-t));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;background:rgba(6,26,26,.62);border-radius:999px;padding:6px 12px;border:1px solid rgba(255,197,49,.4)}
+.passenger-bar{position:absolute;top:calc(46px + var(--safe-t));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;background:rgba(6,26,26,.62);border-radius:999px;padding:6px 12px;border:1px solid rgba(255,197,49,.4)}
 .pax-icon{width:16px;height:20px;display:block}
 .pax-icon img{width:100%;height:100%;object-fit:contain;display:block}
 .pax-track{width:92px;height:7px;background:rgba(255,246,226,.22);border-radius:99px;overflow:hidden}
