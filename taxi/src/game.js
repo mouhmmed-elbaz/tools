@@ -57,7 +57,11 @@
   /* ===================== الصور ===================== */
   const IMG = window.Sprites.build();
   let COIN_URL = "art/coin.png";
-  const PNG = { taxi: "art/taxi_top.png", red: "art/car_red.png", bus: "art/microbus.png", coin: "art/coin.png", pax: "art/passenger.png" };
+  const PNG = {
+    taxi: "art/taxi_top.png", red: "art/car_red.png", blue: "art/car_blue.png",
+    green: "art/car_green.png", white: "art/car_white.png", black: "art/car_black.png",
+    bus: "art/microbus.png", coin: "art/coin.png", pax: "art/passenger.png",
+  };
   for (const k in PNG) {
     (function (key, src) {
       const im = new Image();
@@ -365,7 +369,7 @@
       const h = w * (bus ? 1.75 : 1.62);
       G.cars.push({
         x: G.lanes[li], y: G.top - h - rnd(0, 40), w, h, bus,
-        variant: bus ? "bus" : pick(["red", "red", "blue", "green", "white"]),
+        variant: bus ? "bus" : pick(["red", "red", "blue", "green", "white", "black"]),
         rel: bus ? rnd(-30, 10) : rnd(-60, 50),
         passed: false, wob: rnd(0, 6.28), pushed: 0,
       });
