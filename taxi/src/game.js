@@ -181,10 +181,20 @@
       G.parts.push({ x, y, vx: rnd(-spread, spread), vy: rnd(-spread, spread) - 40, life: rnd(life * 0.6, life), max: life, color, size: rnd(size * 0.6, size) });
     }
   }
+  /* ===== الأرقام العربية ===== */
+  const AR_DIGITS = "٠١٢٣٤٥٦٧٨٩";
+  function ar(v) {
+    return String(v)
+      .replace(/[0-9]/g, function (d) { return AR_DIGITS[+d]; })
+      .replace(/\./g, "٫");
+  }
+  // عزل اتجاه الأرقام جوه نص الكانفس
+  function arIso(v) { return "\u2066" + ar(v) + "\u2069"; }
+
   function popText(x, y, text, color) {
     let yy = y;
     for (let k = 0; k < 4; k++) {
-      if (!G.pops.some((q) => Math.abs(q.x - x) < 70 && Math.abs(q.y - yy) < 26)) break;
+      if (!G.pops.some((q) => Math.abs(q.x - x) < 95 && Math.abs(q.y - yy) < 34)) break;
       yy -= 28;
     }
     G.pops.push({ x, y: yy, text, color: color || "#ffc531", life: 0.9, max: 0.9 });
@@ -206,16 +216,16 @@
     return "☀️";
   }
   function updateHUD() {
-    el.hudCoins.textContent = G.money;
-    el.hudDist.textContent = Math.floor(G.dist);
-    el.hudTimer.textContent = Math.max(0, G.timeLeft).toFixed(1);
+    el.hudCoins.textContent = ar(G.money);
+    el.hudDist.textContent = ar(Math.floor(G.dist));
+    el.hudTimer.textContent = ar(Math.ceil(Math.max(0, G.timeLeft)));
     el.hudTimer.classList.toggle("low", G.timeLeft <= 10);
-    if (el.hudSpeed) el.hudSpeed.textContent = Math.round(G.speed);
+    if (el.hudSpeed) el.hudSpeed.textContent = ar(Math.round(G.speed));
     if (el.districtChip) el.districtChip.textContent = World.districtOf(G).name + " " + weatherIcon();
     if (G.mission && el.missionName) {
       const cur = missionProgress();
       el.missionName.textContent = G.mission.text;
-      el.missionProg.textContent = Math.min(cur, G.mission.need) + "/" + G.mission.need;
+      el.missionProg.textContent = ar(Math.min(cur, G.mission.need)) + "/" + ar(G.mission.need);
     }
   }
   function setArrow() {
@@ -254,7 +264,7 @@
       G.missionsDone++;
       GameAudio.deliver();
       popText(G.player.x, G.player.y - 110, "مهمة خلصت", "#63d8c2");
-      toast("مهمة خلصت! " + rw[0] + " ث" + (rw[1] ? " و" + rw[1] + " جنيه" : "") + " زيادة");
+      toast("مهمة خلصت! " + ar(rw[0]) + " ث" + (rw[1] ? " و" + ar(rw[1]) + " جنيه" : "") + " زيادة");
       G.missionIdx++;
       const D = World.districtOf(G);
       const list = Missions.forDistrict(D.id);
@@ -486,7 +496,7 @@
         G.money += amt; G.mMoney += amt;
         GameAudio.coin(1 + Math.min(0.4, G.combo * 0.03));
         addParticles(co.x, co.y, 6, "#ffc531", 90, 0.45, 4);
-        popText(co.x, co.y - 10, String(amt), "#ffc531");
+        popText(co.x, co.y - 10, arIso(amt), "#ffc531");
         vibrate(8);
       }
     }
@@ -580,7 +590,7 @@
     vibrate([30, 40, 30]);
     addParticles(c.x, c.y, 18, "#e2603a", 200, 0.6, 5);
     addParticles(c.x, c.y, 10, "#ffc531", 160, 0.5, 4);
-    popText(c.x, c.y, "ناقص " + pen + " ث", "#ff7a55");
+    popText(c.x, c.y, "ناقص " + arIso(pen) + " ث", "#ff7a55");
     toast(quick ? "خبطة تانية! ناقص ٦ ث" : "خبطة! ناقص ٣ ث");
     updateHUD();
   }
@@ -619,9 +629,9 @@
     GameAudio.deliver();
     vibrate([15, 30, 15]);
     addParticles(G.player.x, G.player.y - 40, 22, "#ffc531", 190, 0.8, 5);
-    popText(G.player.x, G.player.y - 60, total + " جنيه", "#ffc531");
-    popText(G.player.x, G.player.y - 90, bonusTime.toFixed(1) + " ث", "#63d8c2");
-    toast("وصلت! " + total + " جنيه و" + bonusTime.toFixed(1) + " ثانية");
+    popText(G.player.x, G.player.y - 60, arIso(total) + " جنيه", "#ffc531");
+    popText(G.player.x, G.player.y - 128, arIso(Math.round(bonusTime)) + " ث", "#63d8c2");
+    toast("وصلت! " + ar(total) + " جنيه و" + ar(Math.round(bonusTime)) + " ثانية");
     G.paxState = "none"; G.dest = null; G.paxTimer = rnd(1.2, 2.6);
     el.paxBar.classList.add("hidden");
     el.paxFill.style.width = "0%";
@@ -803,8 +813,8 @@
     ctx.textBaseline = "middle";
     for (const q of G.pops) {
       ctx.globalAlpha = clamp(q.life / q.max, 0, 1);
-      ctx.font = "800 " + Math.round(W * 0.05) + "px system-ui,sans-serif";
-      ctx.lineWidth = 3.2;
+      ctx.font = "800 " + Math.round(W * 0.058) + "px system-ui,sans-serif";
+      ctx.lineWidth = 2.8;
       ctx.strokeStyle = "rgba(6,26,26,.85)";
       const pyy = Math.max(G.top + 26, q.y);
       const tw = ctx.measureText(q.text).width;
@@ -847,9 +857,9 @@
     el.garage.classList.toggle("hidden", name !== "garage");
   }
   function refreshMenu() {
-    el.menuCoins.textContent = save.coins;
-    el.menuBest.textContent = save.best;
-    el.garageCoins.textContent = save.coins;
+    el.menuCoins.textContent = ar(save.coins);
+    el.menuBest.textContent = ar(save.best);
+    el.garageCoins.textContent = ar(save.coins);
     el.btnSound.textContent = save.muted ? "🔇" : "🔊";
   }
 
@@ -876,11 +886,11 @@
     let n = 3;
     el.countdown.classList.remove("hidden");
     el.countdown.style.fontSize = "";
-    el.countdown.textContent = n;
+    el.countdown.textContent = ar(n);
     GameAudio.click();
     const tick = () => {
       n--;
-      if (n > 0) { el.countdown.textContent = n; GameAudio.click(); setTimeout(tick, 600); }
+      if (n > 0) { el.countdown.textContent = ar(n); GameAudio.click(); setTimeout(tick, 600); }
       else {
         el.countdown.textContent = "يلا!";
         GameAudio.horn();
@@ -921,11 +931,11 @@
     const newBest = G.money > save.best;
     if (newBest) save.best = G.money;
     persist();
-    el.overScore.textContent = earned;
-    if (el.overDist) el.overDist.textContent = Math.floor(G.dist);
-    el.overCoins.textContent = earned;
-    el.overBest.textContent = save.best;
-    if (el.overTrips) el.overTrips.textContent = G.trips;
+    el.overScore.textContent = ar(earned);
+    if (el.overDist) el.overDist.textContent = ar(Math.floor(G.dist));
+    el.overCoins.textContent = ar(earned);
+    el.overBest.textContent = ar(save.best);
+    if (el.overTrips) el.overTrips.textContent = ar(G.trips);
     el.overNew.classList.toggle("hidden", !newBest);
     showScreen("over");
     refreshMenu();
@@ -949,10 +959,10 @@
         '<div class="up-desc">' + u.desc + "</div>" +
         '<div class="up-dots">' + dots + "</div></div>" +
         '<button class="up-buy"' + (maxed || save.coins < cost ? " disabled" : "") + ">" +
-        (maxed ? "خلص" : '<img src="' + COIN_URL + '" alt="">' + cost) + "</button>";
+        (maxed ? "خلص" : '<img src="' + COIN_URL + '" alt="">' + ar(cost)) + "</button>";
       if (!maxed) {
         card.querySelector("button").addEventListener("click", () => {
-          if (save.coins < cost) { toast("محتاج " + (cost - save.coins) + " جنيه كمان"); return; }
+          if (save.coins < cost) { toast("محتاج " + ar(cost - save.coins) + " جنيه كمان"); return; }
           save.coins -= cost; save.up[u.id] = lvl + 1; persist();
           GameAudio.upgrade(); vibrate(25);
           refreshMenu(); renderGarage();
