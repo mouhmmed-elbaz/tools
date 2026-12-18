@@ -341,6 +341,10 @@
   };
   window.__kill = function () { if (G && G.state === "run") { G.timeLeft = 0.01; } };
   window.__setTime = function (v) { if (G) G.timeLeft = v; };
+  window.__pop = function (t) { if (G) popText(G.player.x + 60, G.player.y - 40, t || "غرز", "#63d8c2"); };
+  window.__popAt = function (x, y, t, col) { if (G) popText(x, y, t, col || "#63d8c2"); };
+  window.__popOver = function (t, col) { if (G) popText(G.player.x, G.player.y - 78, t, col || "#63d8c2"); };
+  window.__stage = function (n) { if (G) G.t = n === 1 ? 0 : n === 2 ? 31 : n === 3 ? 61 : n === 4 ? 121 : 181; };
   window.__upgrade = function () { openUpgrade(); };
   window.__pickup = function () {
     if (!G || G.state !== "run") return;
@@ -364,13 +368,14 @@
     for (let i = lanes.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; const t = lanes[i]; lanes[i] = lanes[j]; lanes[j] = t; }
     const use = lanes.slice(0, Math.max(1, Math.min(n, G.laneCount - 1)));
     for (const li of use) {
-      const bus = Math.random() < (st >= 2 ? 0.26 : 0.12);
-      const w = G.laneW * (bus ? 0.86 : 0.7);
-      const h = w * (bus ? 1.75 : 1.62);
+      const r = Math.random();
+      const kind = r < (st >= 2 ? 0.2 : 0.08) ? "bus" : (r < 0.42 && st >= 2) ? "tuk" : "car";
+      const w = G.laneW * (kind === "bus" ? 0.86 : kind === "tuk" ? 0.52 : 0.7);
+      const h = w * (kind === "bus" ? 1.75 : kind === "tuk" ? 1.8 : 1.62);
       G.cars.push({
-        x: G.lanes[li], y: G.top - h - rnd(0, 40), w, h, bus,
-        variant: bus ? "bus" : pick(["red", "red", "blue", "green", "white", "black"]),
-        rel: bus ? rnd(-30, 10) : rnd(-60, 50),
+        x: G.lanes[li], y: G.top - h - rnd(0, 40), w, h,
+        variant: kind === "bus" ? "bus" : kind === "tuk" ? "tuk" : pick(["red", "red", "blue", "green", "white", "black"]),
+        rel: kind === "bus" ? rnd(-30, 10) : kind === "tuk" ? rnd(-110, -50) : rnd(-60, 50),
         passed: false, wob: rnd(0, 6.28), pushed: 0,
       });
     }
@@ -410,6 +415,7 @@
       G.stage = st;
       const names = { 2: "زحمة!", 3: "شغل في الطريق", 4: "الراكب مستعجل", 5: "على الحافة" };
       if (names[st]) toast(names[st]);
+      GameAudio.musicStage(st);
     }
 
     // السرعة: ضغط = بنزين
@@ -488,7 +494,7 @@
         G.money += 1 + Math.floor(save.up.meter / 2);
         GameAudio.coin(1 + Math.min(0.4, G.combo * 0.03));
         addParticles(co.x, co.y, 6, "#ffc531", 90, 0.45, 4);
-        popText(co.x, co.y - 10, "+" + (1 + Math.floor(save.up.meter / 2)), "#ffc531");
+        popText(co.x, co.y - 10, String(1 + Math.floor(save.up.meter / 2)), "#ffc531");
         vibrate(8);
       }
     }
@@ -559,8 +565,8 @@
     const tip = Math.round((2 + Math.min(6, G.combo)) * (G.tipMul || 1));
     G.money += tip;
     GameAudio.nearMiss();
-    popText(c.x, G.player.y - 20, "قرب ×" + G.combo, "#63d8c2");
-    if (G.combo >= 3 && G.combo % 3 === 0) showCombo("غرز ×" + G.combo);
+    popText(c.x, G.player.y - 78, "غرز", "#63d8c2");
+    if (G.combo >= 3 && G.combo % 3 === 0) showCombo("غرز متتالية!");
     vibrate(10);
   }
 
@@ -578,8 +584,8 @@
     vibrate([30, 40, 30]);
     addParticles(c.x, c.y, 18, "#e2603a", 200, 0.6, 5);
     addParticles(c.x, c.y, 10, "#ffc531", 160, 0.5, 4);
-    popText(c.x, c.y, "-" + pen + " ث", "#ff7a55");
-    toast(quick ? "خبطة تانية! -٦ ث" : "خبطة! -٣ ث");
+    popText(c.x, c.y, "ناقص " + pen + " ث", "#ff7a55");
+    toast(quick ? "خبطة تانية! ناقص ٦ ث" : "خبطة! ناقص ٣ ث");
     updateHUD();
   }
 
@@ -591,7 +597,7 @@
     G.money += Math.round(G.pax.fare * 0.4);
     const dist = 130 + G.stage * 30 + rnd(0, 60);
     G.dest = { y: G.top - 200 - dist * 0.6, x: pick(G.lanes) };
-    GameAudio.pickup();
+    GameAudio.board();
     addParticles(G.pax.x, G.pax.y, 14, "#63d8c2", 140, 0.6, 4);
     popText(G.pax.x, G.pax.y - 24, "ركب!", "#63d8c2");
     toast("وصلّه على العلامة");
@@ -612,9 +618,9 @@
     GameAudio.deliver();
     vibrate([15, 30, 15]);
     addParticles(G.player.x, G.player.y - 40, 22, "#ffc531", 190, 0.8, 5);
-    popText(G.player.x, G.player.y - 60, "+" + total + " ج", "#ffc531");
-    popText(G.player.x, G.player.y - 90, "+" + bonusTime.toFixed(1) + " ث", "#63d8c2");
-    toast("وصلت! +" + total + " جنيه و +" + bonusTime.toFixed(1) + " ثانية");
+    popText(G.player.x, G.player.y - 60, total + " جنيه", "#ffc531");
+    popText(G.player.x, G.player.y - 90, bonusTime.toFixed(1) + " ث", "#63d8c2");
+    toast("وصلت! " + total + " جنيه و" + bonusTime.toFixed(1) + " ثانية");
     G.paxState = "none"; G.dest = null; G.paxTimer = rnd(1.2, 2.6);
     el.paxBar.classList.add("hidden");
     el.paxFill.style.width = "0%";
@@ -681,10 +687,13 @@
       ctx.fillRect(G.roadX, y - 60, G.roadW, 80);
       ctx.fillStyle = "#63d8c2";
       ctx.fillRect(G.roadX, y + 12, G.roadW, 6);
+      ctx.save();
+      ctx.direction = "rtl";
       ctx.font = "700 " + Math.round(W * 0.042) + "px system-ui,sans-serif";
       ctx.textAlign = "center";
       ctx.fillStyle = "#eafff9";
       ctx.fillText("وصّل هنا", W / 2, y - 8);
+      ctx.restore();
     }
 
     for (const co of G.coins) {
@@ -733,13 +742,23 @@
     drawSprite(IMG.taxi, p.x, p.y, p.w, p.h, p.tilt, 1);
     ctx.restore();
 
+    ctx.save();
+    ctx.direction = "rtl";
     ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
     for (const q of G.pops) {
       ctx.globalAlpha = clamp(q.life / q.max, 0, 1);
       ctx.font = "800 " + Math.round(W * 0.045) + "px system-ui,sans-serif";
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = "rgba(6,26,26,.85)";
+      const py = Math.max(G.top + 26, q.y);
+      const tw = ctx.measureText(q.text).width;
+      const qx = Math.min(Math.max(q.x, tw / 2 + 10), W - tw / 2 - 10);
+      ctx.strokeText(q.text, qx, py);
       ctx.fillStyle = q.color;
-      ctx.fillText(q.text, q.x, q.y);
+      ctx.fillText(q.text, qx, py);
     }
+    ctx.restore();
     ctx.globalAlpha = 1;
     ctx.restore();
     ctx.restore();
@@ -792,6 +811,7 @@
     }
     if (el.arrow) el.arrow.classList.add("hidden");
     updateHUD();
+    GameAudio.musicStage(1);
     GameAudio.musicStart();
     GameAudio.engineStart();
     let n = 3;
@@ -834,6 +854,7 @@
     G.state = "dead";
     GameAudio.engineStop();
     GameAudio.musicStop();
+    GameAudio.timeUp();
     const earned = G.money;
     save.coins += earned;
     const newBest = G.money > save.best;

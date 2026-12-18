@@ -1,15 +1,9 @@
-/* تاكسي القاهرة — رسم السبرايتات (vector على كانفس منفصل) */
+/* سبرايتات مرسومة بالكود — بنفس مستوى Kenney: حواف مدوّرة، لمعة خفيفة، بالِت واحد */
 (function () {
   function make(w, h) {
     const c = document.createElement("canvas");
     c.width = Math.round(w); c.height = Math.round(h);
-    const x = c.getContext("2d");
-    return { c, x };
-  }
-  function rr(x, w, y, h, r) {
-    x.beginPath();
-    x.moveTo(r + w * 0 + 0, 0);
-    return x;
+    return { c, x: c.getContext("2d") };
   }
   function roundRect(c, x, y, w, h, r) {
     c.beginPath();
@@ -24,97 +18,124 @@
     c.quadraticCurveTo(x, y, x + r, y);
     c.closePath();
   }
+  /* لمعة علوية زي أسلوب Kenney */
+  function gloss(c, x, y, w, h, r, a) {
+    c.save();
+    roundRect(c, x, y, w, h, r);
+    c.clip();
+    const g = c.createLinearGradient(0, y, 0, y + h);
+    g.addColorStop(0, "rgba(255,255,255," + (a || 0.45) + ")");
+    g.addColorStop(0.45, "rgba(255,255,255,0.06)");
+    g.addColorStop(1, "rgba(0,0,0,0.10)");
+    c.fillStyle = g;
+    c.fillRect(x, y, w, h);
+    c.restore();
+  }
+  function shadow(c, cx, cy, rx, ry) {
+    c.save();
+    c.globalAlpha = 0.28;
+    c.fillStyle = "#0b1a18";
+    c.beginPath();
+    c.ellipse(cx, cy, rx, ry, 0, 0, 6.3);
+    c.fill();
+    c.restore();
+  }
 
-  /* عربية من فوق */
-  function car(opts) {
-    const W = 160, H = 250;
-    const { c, x } = make(W, H);
-    const body = opts.body, dark = opts.dark, light = opts.light;
-    // ظل خفيف
-    x.save();
-    x.globalAlpha = 0.18; x.fillStyle = "#000";
-    roundRect(x, 18, 22, W - 36, H - 40, 34); x.fill();
-    x.restore();
+  /* ================= توك توك ================= */
+  function tukTuk(body, roof) {
+    const W = 120, H = 210, { c, x } = make(W, H);
+    shadow(x, W / 2 + 3, H - 18, 44, 13);
 
-    // جسم
-    const g = x.createLinearGradient(0, 0, W, 0);
-    g.addColorStop(0, dark); g.addColorStop(0.22, body);
-    g.addColorStop(0.55, light); g.addColorStop(0.8, body); g.addColorStop(1, dark);
-    x.fillStyle = g;
-    roundRect(x, 16, 16, W - 32, H - 32, 34); x.fill();
-    x.lineWidth = 4; x.strokeStyle = "rgba(20,25,25,.55)"; x.stroke();
+    // صندوق الركاب الخلفي
+    x.fillStyle = body;
+    roundRect(x, 14, 96, W - 28, 96, 26); x.fill();
+    gloss(x, 14, 96, W - 28, 96, 26, 0.28);
 
-    // كبوت وشنطة
-    x.fillStyle = "rgba(255,255,255,.14)";
-    roundRect(x, 30, 26, W - 60, 34, 14); x.fill();
-    roundRect(x, 30, H - 62, W - 60, 34, 14); x.fill();
+    // الكابينة الأمامية (أضيق)
+    x.fillStyle = body;
+    roundRect(x, 26, 22, W - 52, 84, 22); x.fill();
+    gloss(x, 26, 22, W - 52, 84, 22, 0.32);
 
-    // إزاز أمامي وخلفي
-    const glass = x.createLinearGradient(0, 0, 0, H);
-    glass.addColorStop(0, "rgba(180,230,240,.95)");
-    glass.addColorStop(1, "rgba(90,150,170,.95)");
-    x.fillStyle = glass;
-    roundRect(x, 30, 66, W - 60, 30, 10); x.fill();
-    roundRect(x, 32, H - 96, W - 64, 26, 10); x.fill();
+    // إزاز قدام
+    const gw = W - 64, gh = 26;
+    x.fillStyle = "#eaf7f4";
+    roundRect(x, (W - gw) / 2, 34, gw, gh, 8); x.fill();
+    gloss(x, (W - gw) / 2, 34, gw, gh, 8, 0.7);
 
-    // سقف
-    x.fillStyle = opts.roof || "rgba(255,255,255,.22)";
-    roundRect(x, 26, 100, W - 52, 58, 12); x.fill();
-    if (opts.checker) {
-      x.save();
-      roundRect(x, 26, 100, W - 52, 58, 12); x.clip();
-      for (let i = 0; i < 10; i++) {
-        for (let j = 0; j < 4; j++) {
-          x.fillStyle = (i + j) % 2 ? "#1b1b1b" : "#f4f1e6";
-          x.fillRect(26 + i * ((W - 52) / 10), 100 + j * 14.5, (W - 52) / 10, 14.5);
-        }
-      }
-      x.restore();
-    }
-    if (opts.sign) {
-      x.fillStyle = "#ffe9a8";
-      roundRect(x, 52, 92, W - 104, 18, 6); x.fill();
-      x.strokeStyle = "rgba(20,25,25,.5)"; x.lineWidth = 3; x.stroke();
-    }
+    // سقف مظلل فوق الكابينة
+    x.fillStyle = roof;
+    roundRect(x, 24, 66, W - 48, 34, 14); x.fill();
+    gloss(x, 24, 66, W - 48, 34, 14, 0.5);
+    x.fillStyle = "rgba(255,255,255,.55)";
+    for (let i = 0; i < 4; i++) x.fillRect(30 + i * 16, 66, 5, 34);
 
-    // مرايات
-    x.fillStyle = dark;
-    roundRect(x, 6, 78, 12, 16, 5); x.fill();
-    roundRect(x, W - 18, 78, 12, 16, 5); x.fill();
-
-    // خطوط الكبوت والشنطة
-    x.strokeStyle = "rgba(20,25,25,.22)"; x.lineWidth = 3;
-    x.beginPath(); x.moveTo(34, 52); x.lineTo(W - 34, 52); x.stroke();
-    x.beginPath(); x.moveTo(34, H - 52); x.lineTo(W - 34, H - 52); x.stroke();
+    // شباك الركاب الجانبي
+    x.fillStyle = "#dff2ee";
+    roundRect(x, 20, 108, 10, 56, 5); x.fill();
+    roundRect(x, W - 30, 108, 10, 56, 5); x.fill();
 
     // عجل
-    x.fillStyle = "#181d1d";
-    [[24, 52], [W - 24, 52], [24, H - 52], [W - 24, H - 52]].forEach(([px, py]) => {
-      x.save(); x.translate(px, py); x.scale(0.62, 1);
-      x.beginPath(); x.arc(0, 0, 22, 0, 6.3); x.fill(); x.restore();
-    });
+    x.fillStyle = "#1b2422";
+    roundRect(x, 6, 118, 12, 34, 6); x.fill();
+    roundRect(x, W - 18, 118, 12, 34, 6); x.fill();
+    x.fillStyle = "#2b3835";
+    roundRect(x, 34, 30, 10, 22, 5); x.fill();
+    roundRect(x, W - 44, 30, 10, 22, 5); x.fill();
 
-    // لمعة السقف
-    x.save();
-    roundRect(x, 26, 100, W - 52, 58, 12); x.clip();
-    const sh = x.createLinearGradient(0, 100, 0, 158);
-    sh.addColorStop(0, "rgba(255,255,255,.35)");
-    sh.addColorStop(0.5, "rgba(255,255,255,.05)");
-    sh.addColorStop(1, "rgba(0,0,0,.12)");
-    x.fillStyle = sh; x.fillRect(26, 100, W - 52, 58);
-    x.restore();
-
-    // فوانيس
-    x.fillStyle = "#fff6c9";
-    roundRect(x, 30, 18, 26, 12, 5); x.fill();
-    roundRect(x, W - 56, 18, 26, 12, 5); x.fill();
-    x.fillStyle = "#c9412a";
-    roundRect(x, 30, H - 30, 26, 11, 5); x.fill();
-    roundRect(x, W - 56, H - 30, 26, 11, 5); x.fill();
+    // فانوس
+    x.fillStyle = "#fff4c4";
+    roundRect(x, W / 2 - 9, 20, 18, 9, 4); x.fill();
+    // إشارة خلفية
+    x.fillStyle = "#e2603a";
+    roundRect(x, W / 2 - 14, H - 14, 12, 7, 3); x.fill();
+    roundRect(x, W / 2 + 2, H - 14, 12, 7, 3); x.fill();
     return c;
   }
 
-  /* جنيه */
+  /* ================= راكب بيشاور ================= */
+  function passenger() {
+    const W = 120, H = 156, { c, x } = make(W, H);
+    shadow(x, W / 2, H - 12, 30, 10);
+
+    // رجل + جسم
+    x.fillStyle = "#2f7d76";
+    roundRect(x, 34, 62, 52, 74, 22); x.fill();
+    gloss(x, 34, 62, 52, 74, 22, 0.3);
+
+    // قميص أفتح في النص
+    x.fillStyle = "#3f9d93";
+    roundRect(x, 46, 74, 28, 48, 12); x.fill();
+
+    // شنطة
+    x.fillStyle = "#c98b2f";
+    roundRect(x, 16, 74, 22, 34, 8); x.fill();
+    gloss(x, 16, 74, 22, 34, 8, 0.35);
+    x.fillStyle = "#a86f00";
+    roundRect(x, 16, 74, 22, 6, 3); x.fill();
+
+    // إيد بتشاور (مرفوعة)
+    x.strokeStyle = "#e8b98a";
+    x.lineWidth = 12;
+    x.lineCap = "round";
+    x.beginPath();
+    x.moveTo(82, 84);
+    x.quadraticCurveTo(98, 70, 100, 40);
+    x.stroke();
+    x.fillStyle = "#e8b98a";
+    x.beginPath(); x.arc(100, 36, 8, 0, 6.3); x.fill();
+
+    // راس
+    x.fillStyle = "#e8b98a";
+    x.beginPath(); x.arc(W / 2, 44, 23, 0, 6.3); x.fill();
+    x.fillStyle = "#2a2320";
+    x.beginPath(); x.arc(W / 2, 38, 23, Math.PI * 1.05, Math.PI * 1.95); x.fill();
+    // لمعة على الراس
+    x.fillStyle = "rgba(255,255,255,.22)";
+    x.beginPath(); x.arc(W / 2 - 7, 36, 7, 0, 6.3); x.fill();
+    return c;
+  }
+
+  /* ================= جنيه ================= */
   function coin() {
     const S = 120, { c, x } = make(S, S);
     const g = x.createRadialGradient(S * 0.36, S * 0.32, 6, S / 2, S / 2, S * 0.55);
@@ -124,7 +145,6 @@
     x.lineWidth = 6; x.strokeStyle = "#9c6604"; x.stroke();
     x.fillStyle = "rgba(255,255,255,.55)";
     x.beginPath(); x.ellipse(S * 0.38, S * 0.34, S * 0.13, S * 0.08, -0.6, 0, 6.3); x.fill();
-    // نجمة
     x.save();
     x.translate(S / 2, S / 2); x.fillStyle = "#a86f00";
     x.beginPath();
@@ -138,34 +158,41 @@
     return c;
   }
 
-  /* راكب */
-  function passenger() {
-    const W = 120, H = 150, { c, x } = make(W, H);
-    // ظل
-    x.globalAlpha = 0.25; x.fillStyle = "#000";
-    x.beginPath(); x.ellipse(W / 2, H - 12, 34, 12, 0, 0, 6.3); x.fill();
-    x.globalAlpha = 1;
-    // جسم
-    x.fillStyle = "#2f6f6a";
-    roundRect(x, 34, 58, 52, 70, 18); x.fill();
-    x.strokeStyle = "rgba(10,30,30,.6)"; x.lineWidth = 4; x.stroke();
-    // رأس
-    x.fillStyle = "#e8b98a";
-    x.beginPath(); x.arc(W / 2, 40, 24, 0, 6.3); x.fill(); x.stroke();
-    // شعر
-    x.fillStyle = "#2a2320";
-    x.beginPath(); x.arc(W / 2, 34, 24, Math.PI, 0); x.fill();
-    // إيد بيشاور
-    x.strokeStyle = "#e8b98a"; x.lineWidth = 13; x.lineCap = "round";
-    x.beginPath(); x.moveTo(84, 78); x.lineTo(104, 42); x.stroke();
-    // شنطة
-    x.fillStyle = "#c98b2f";
-    roundRect(x, 20, 66, 22, 34, 7); x.fill();
-    x.strokeStyle = "rgba(10,30,30,.5)"; x.lineWidth = 3; x.stroke();
+  /* ================= عربيات احتياطية (لو ملفات art/ مش موجودة) ================= */
+  function car(body, dark, light, roof) {
+    const W = 120, H = 210, { c, x } = make(W, H);
+    shadow(x, W / 2 + 3, H - 16, 42, 12);
+    x.fillStyle = body;
+    roundRect(x, 14, 14, W - 28, H - 34, 30); x.fill();
+    gloss(x, 14, 14, W - 28, H - 34, 30, 0.35);
+    x.fillStyle = "#eaf7f4";
+    roundRect(x, 26, 34, W - 52, 26, 9); x.fill();
+    roundRect(x, 26, 112, W - 52, 24, 9); x.fill();
+    x.fillStyle = roof || "rgba(255,255,255,.22)";
+    roundRect(x, 22, 66, W - 44, 40, 12); x.fill();
+    gloss(x, 22, 66, W - 44, 40, 12, 0.4);
+    x.fillStyle = "#1b2422";
+    roundRect(x, 4, 44, 12, 30, 6); x.fill();
+    roundRect(x, W - 16, 44, 12, 30, 6); x.fill();
+    roundRect(x, 4, 140, 12, 30, 6); x.fill();
+    roundRect(x, W - 16, 140, 12, 30, 6); x.fill();
+    void dark; void light;
     return c;
   }
 
-  /* مطب */
+  function cone() {
+    const W = 110, H = 120, { c, x } = make(W, H);
+    shadow(x, W / 2, H - 14, 32, 11);
+    x.fillStyle = "#e2603a";
+    x.beginPath(); x.moveTo(W / 2, 14); x.lineTo(W - 20, H - 22); x.lineTo(20, H - 22); x.closePath(); x.fill();
+    x.fillStyle = "#f7f1e2";
+    x.fillRect(28, H - 56, W - 56, 13);
+    x.fillStyle = "#c9412a";
+    roundRect(x, 12, H - 26, W - 24, 14, 6); x.fill();
+    gloss(x, 12, H - 26, W - 24, 14, 6, 0.3);
+    return c;
+  }
+
   function pothole() {
     const S = 140, { c, x } = make(S, S);
     x.fillStyle = "#2b3330";
@@ -175,34 +202,22 @@
     return c;
   }
 
-  /* كون */
-  function cone() {
-    const W = 110, H = 120, { c, x } = make(W, H);
-    x.globalAlpha = 0.25; x.fillStyle = "#000";
-    x.beginPath(); x.ellipse(W / 2, H - 14, 34, 12, 0, 0, 6.3); x.fill();
-    x.globalAlpha = 1;
-    x.fillStyle = "#e2603a";
-    x.beginPath(); x.moveTo(W / 2, 12); x.lineTo(W - 18, H - 20); x.lineTo(18, H - 20); x.closePath(); x.fill();
-    x.strokeStyle = "rgba(10,30,30,.55)"; x.lineWidth = 4; x.stroke();
-    x.fillStyle = "#f4f1e6";
-    x.fillRect(26, H - 52, W - 52, 13);
-    x.fillStyle = "#c9412a";
-    roundRect(x, 10, H - 24, W - 20, 14, 5); x.fill();
-    return c;
-  }
-
-  /* خلفية المنيو */
+  /* ================= خلفية المنيو ================= */
   function menuBg(w, h) {
     const { c, x } = make(w, h);
     const hz = h * 0.54;
-    // سما
     const sky = x.createLinearGradient(0, 0, 0, hz);
     sky.addColorStop(0, "#08201f");
     sky.addColorStop(0.45, "#134a45");
     sky.addColorStop(0.78, "#c9662f");
     sky.addColorStop(1, "#f0a63c");
     x.fillStyle = sky; x.fillRect(0, 0, w, hz + 2);
-    // شمس
+    x.fillStyle = "rgba(255,246,226,.5)";
+    for (let k = 0; k < 40; k++) {
+      const sx = ((k * 977) % 1000) / 1000 * w;
+      const sy = ((k * 613) % 1000) / 1000 * hz * 0.55;
+      x.beginPath(); x.arc(sx, sy, k % 7 === 0 ? 1.6 : 1, 0, 6.3); x.fill();
+    }
     const sunR = w * 0.2;
     const sg = x.createRadialGradient(w * 0.5, hz - sunR * 0.35, sunR * 0.2, w * 0.5, hz - sunR * 0.35, sunR);
     sg.addColorStop(0, "rgba(255,240,190,.95)");
@@ -210,15 +225,7 @@
     sg.addColorStop(1, "rgba(255,180,80,0)");
     x.fillStyle = sg;
     x.beginPath(); x.arc(w * 0.5, hz - sunR * 0.35, sunR, 0, 6.3); x.fill();
-    // نجوم
-    x.fillStyle = "rgba(255,246,226,.5)";
-    for (let k = 0; k < 40; k++) {
-      const sx = ((k * 977) % 1000) / 1000 * w;
-      const sy = ((k * 613) % 1000) / 1000 * hz * 0.55;
-      const r = k % 7 === 0 ? 1.6 : 1;
-      x.beginPath(); x.arc(sx, sy, r, 0, 6.3); x.fill();
-    }
-    // سيلويت مدينة
+
     x.fillStyle = "rgba(9,32,31,.95)";
     let px = -w * 0.05, i = 0;
     const widths = [0.11, 0.07, 0.14, 0.09, 0.17, 0.08, 0.13, 0.1];
@@ -236,28 +243,20 @@
     // قبة جامع
     x.fillStyle = "rgba(9,32,31,.95)";
     const dx0 = w * 0.2;
-    x.beginPath();
-    x.arc(dx0, hz - h * 0.055, w * 0.055, Math.PI, 0);
-    x.fill();
+    x.beginPath(); x.arc(dx0, hz - h * 0.055, w * 0.055, Math.PI, 0); x.fill();
     x.fillRect(dx0 - w * 0.055, hz - h * 0.055, w * 0.11, h * 0.06);
-    x.beginPath();
-    x.arc(dx0, hz - h * 0.125, w * 0.008, 0, 6.3);
-    x.fill();
 
     // طريق بمنظور
     x.fillStyle = "#232a28"; x.fillRect(0, hz, w, h - hz);
-    const cx = w * 0.5;
-    const topHalf = w * 0.07, botHalf = w * 0.62;
+    const cx = w * 0.5, topHalf = w * 0.07, botHalf = w * 0.62;
     x.fillStyle = "#3d4744";
     x.beginPath();
     x.moveTo(cx - topHalf, hz); x.lineTo(cx + topHalf, hz);
     x.lineTo(cx + botHalf, h); x.lineTo(cx - botHalf, h);
     x.closePath(); x.fill();
-    // حواف الطريق
     x.strokeStyle = "rgba(233,226,201,.75)"; x.lineWidth = Math.max(2, w * 0.006);
     x.beginPath(); x.moveTo(cx - topHalf, hz); x.lineTo(cx - botHalf, h); x.stroke();
     x.beginPath(); x.moveTo(cx + topHalf, hz); x.lineTo(cx + botHalf, h); x.stroke();
-    // خطوط المنتصف بمنظور
     x.fillStyle = "rgba(233,226,201,.55)";
     for (let k = 0; k < 10; k++) {
       const t0 = Math.pow((k + 0.15) / 10, 1.75), t1 = Math.pow((k + 0.62) / 10, 1.75);
@@ -269,7 +268,6 @@
       x.lineTo(cx + w1, y1); x.lineTo(cx - w1, y1);
       x.closePath(); x.fill();
     }
-    // نخل جانبي
     const palm = (bx, by, sc, dir) => {
       x.strokeStyle = "rgba(8,28,26,.95)";
       x.lineWidth = 7 * sc;
@@ -295,35 +293,31 @@
     return c;
   }
 
-  function car2() { return car({ body: "#ffc531", dark: "#d99a00", light: "#ffe08a", roof: "rgba(255,255,255,.35)", checker: true, sign: true }); }
-
-  /* أيقونة التطبيق */
   function icon(size) {
     const S = size, { c, x } = make(S, S);
     const g = x.createLinearGradient(0, 0, S, S);
     g.addColorStop(0, "#12524f"); g.addColorStop(1, "#0a2b2a");
     x.fillStyle = g; x.fillRect(0, 0, S, S);
-    // طريق
     x.fillStyle = "#3b4744";
     x.fillRect(S * 0.2, 0, S * 0.6, S);
     x.fillStyle = "rgba(233,226,201,.6)";
     for (let y = 0; y < S; y += S * 0.16) x.fillRect(S * 0.49, y, S * 0.02, S * 0.09);
-    // تاكسي
-    const car = car2();
-    const cw = S * 0.52, ch = cw * (car.height / car.width);
-    x.drawImage(car, (S - cw) / 2, (S - ch) / 2 - S * 0.04, cw, ch);
+    const taxi = window.Sprites.build().taxi;
+    const cw = S * 0.52, ch = cw * (taxi.height / taxi.width);
+    x.drawImage(taxi, (S - cw) / 2, (S - ch) / 2 - S * 0.04, cw, ch);
     return c;
   }
 
   window.Sprites = {
     build: function () {
       return {
-        taxi: car({ body: "#ffc531", dark: "#d99a00", light: "#ffe08a", roof: "rgba(255,255,255,.35)", checker: true, sign: true }),
-        red: car({ body: "#e2603a", dark: "#a83a1e", light: "#ff9b76" }),
-        blue: car({ body: "#3f7fb8", dark: "#25527a", light: "#8dc3e8" }),
-        green: car({ body: "#4f8f52", dark: "#2c5c33", light: "#9fd39a" }),
-        white: car({ body: "#e9e2c9", dark: "#b3ab90", light: "#fffdf2" }),
-        bus: car({ body: "#f2ede0", dark: "#a9a288", light: "#ffffff", roof: "rgba(120,180,170,.35)" }),
+        taxi: car("#ffc531", "#d99a00", "#ffe08a", "rgba(255,255,255,.3)"),
+        red: car("#e2603a", "#a83a1e", "#ff9b76"),
+        blue: car("#3f7fb8", "#25527a", "#8dc3e8"),
+        green: car("#4f8f52", "#2c5c33", "#9fd39a"),
+        white: car("#e9e2c9", "#b3ab90", "#fffdf2"),
+        bus: car("#f2ede0", "#a9a288", "#ffffff", "rgba(120,180,170,.35)"),
+        tuk: tukTuk("#2f8f83", "#ffc531"),
         coin: coin(),
         pax: passenger(),
         cone: cone(),

@@ -229,16 +229,36 @@
       const s = A.step % 16;
       const t = A.nextNoteTime;
       if (s % 4 === 0) drum(t, "kick");
+      if (A.intensity >= 2 && s % 4 === 2) drum(t, "kick");
       if (s % 2 === 1) drum(t, "hat");
+      if (A.intensity >= 1 && s % 2 === 0) drum(t, "hat");
       if (s === 6 || s === 14) drum(t, "snare");
+      if (A.intensity >= 2 && (s === 3 || s === 11)) drum(t, "snare");
       if (s % 4 === 0) pluck(BASS[Math.floor(s / 4) % 4], t, 0.42, 0.26, "sawtooth");
       const n = LEAD[s];
       if (n >= 0) pluck(SCALE[n] * 2, t, 0.26, 0.13, "triangle");
       if (s === 8) pluck(SCALE[4] * 2, t, 0.5, 0.09, "sine");
+      if (A.intensity >= 1 && s % 8 === 6) pluck(SCALE[2] * 2, t, 0.22, 0.08, "triangle");
       A.nextNoteTime += STEP;
       A.step++;
     }
   }
+
+  A.intensity = 0;
+  A.musicStage = function (n) {
+    A.intensity = Math.max(0, Math.min(2, n - 1));
+  };
+
+  A.board = function () {
+    const t = now();
+    tone(392, 0.1, "square", 0.12, t, null, 1800);
+    [523, 659, 880].forEach((f, i) => tone(f, 0.14, "triangle", 0.16, t + 0.08 + i * 0.055));
+    tone(130, 0.12, "sine", 0.2, t, 80);
+  };
+  A.timeUp = function () {
+    const t = now();
+    [523, 466, 392, 311].forEach((f, i) => tone(f, 0.34, "triangle", 0.2, t + i * 0.16));
+  };
 
   A.musicStart = function () {
     A.resume();
