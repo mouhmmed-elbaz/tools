@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0d3b3b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>تاكسي القاهرة</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- ===== شاشة البداية ===== -->
+  <section id="menu" class="screen">
+    <div class="menu-bg"></div>
+    <div class="menu-top">
+      <div class="coin-pill"><img src="art/coin.png" alt=""><span id="menu-coins">0</span></div>
+      <button id="btn-sound" class="icon-btn" aria-label="الصوت">🔊</button>
+    </div>
+    <div class="title-wrap">
+      <h1 class="title">تاكسي<br><span>القاهرة</span></h1>
+      <p class="tagline">وصل الركاب، اجمع الفلوس، استحمل الزحمة</p>
+    </div>
+    <div class="menu-bottom">
+      <div class="best-line"><span>أعلى نتيجة</span> <b id="menu-best" dir="ltr">0</b></div>
+      <button id="btn-play" class="big-btn">يلا ننطلق</button>
+      <button id="btn-garage" class="ghost-btn">الورشة والتطويرات</button>
+    </div>
+  </section>
+
+  <!-- ===== اللعب ===== -->
+  <section id="play" class="screen hidden">
+    <canvas id="cv"></canvas>
+    <div id="hud">
+      <div class="hud-row">
+        <div class="hud-group">
+          <div class="hud-pill coins"><img src="art/coin.png" alt=""><span id="hud-coins">0</span></div>
+          <div class="hud-pill hearts" id="hud-hearts"></div>
+        </div>
+        <div class="hud-pill dist"><span id="hud-dist">0</span><small>متر</small></div>
+        <button id="btn-pause" class="icon-btn pause" aria-label="إيقاف"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="5" width="3.6" height="14" rx="1.2" fill="currentColor"/><rect x="13.4" y="5" width="3.6" height="14" rx="1.2" fill="currentColor"/></svg></button>
+      </div>
+      <div id="passenger-bar" class="passenger-bar hidden">
+        <span class="pax-icon"><img id="pax-ico" alt=""></span>
+        <div class="pax-track"><div id="pax-fill"></div></div>
+        <span id="pax-label" class="pax-label">توصيل</span>
+      </div>
+      <div id="combo" class="combo"></div>
+    </div>
+    <div id="countdown" class="countdown hidden"></div>
+    <div id="toast" class="toast"></div>
+  </section>
+
+  <!-- ===== نهاية الجولة ===== -->
+  <section id="over" class="screen hidden">
+    <div class="panel">
+      <h2>خلصت المشوار</h2>
+      <div class="score-big" id="over-score">0</div>
+      <div class="over-grid">
+        <div><span id="over-dist">0</span><small>متر</small></div>
+        <div><span id="over-coins">0</span><small>جنيه</small></div>
+        <div><span id="over-best">0</span><small>أحسن</small></div>
+      </div>
+      <div id="over-new" class="new-best hidden">رقم قياسي جديد!</div>
+      <button id="btn-retry" class="big-btn">تاني</button>
+      <button id="btn-home" class="ghost-btn">الشاشة الرئيسية</button>
+    </div>
+  </section>
+
+  <!-- ===== الورشة ===== -->
+  <section id="garage" class="screen hidden">
+    <div class="garage-head">
+      <button id="btn-garage-back" class="icon-btn">→</button>
+      <h2>الورشة</h2>
+      <div class="coin-pill"><img src="art/coin.png" alt=""><span id="garage-coins">0</span></div>
+    </div>
+    <div id="upgrade-list" class="upgrade-list"></div>
+    <p class="garage-hint">كل تطوير بيتحفظ على تليفونك.</p>
+  </section>
+
+  <div id="rotate-hint" class="rotate-hint hidden">لفّ التليفون بالطول أحسن</div>
+</div>
+<script src="src/sprites.js"></script>
+<script src="src/audio.js"></script>
+<script src="src/game.js"></script>
+</body>
+</html>
