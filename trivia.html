@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>تريفييا أونلاين — العب مع أصحابك</title>
+<meta name="description" content="لعبة تريفييا أونلاين مجانية بالعربي: اعمل غرفة، ابعت الكود لأصحابك على واتساب، وأسئلة في نفس الوقت ونتيجة مباشرة. من غير تسجيل.">
+<meta name="theme-color" content="#3b1e6e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%233b1e6e'/%3E%3Ctext x='32' y='45' font-size='34' text-anchor='middle' fill='%23ffd54f'%3E%3F%3C/text%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:Tahoma,Arial,sans-serif;margin:0;background:#f4f1fb;color:#221b33;min-height:100vh}
+header{background:linear-gradient(135deg,#3b1e6e,#6a35c9);color:#fff;padding:16px;text-align:center}
+header h1{margin:0;font-size:20px}
+header small{display:block;opacity:.85;margin-top:4px;font-size:12.5px}
+main{max-width:560px;margin:0 auto;padding:14px 14px 40px}
+.card{background:#fff;border-radius:14px;padding:16px;box-shadow:0 2px 10px #3b1e6e1a;margin-bottom:12px}
+h2{font-size:16.5px;margin:0 0 10px}
+input[type=text]{width:100%;padding:13px;border:1.5px solid #d7cdea;border-radius:10px;font-size:16px;font-family:inherit;background:#fbfaff}
+input[type=text]:focus{outline:none;border-color:#6a35c9}
+button{font-family:inherit;font-size:16px;border:none;border-radius:10px;padding:13px 16px;cursor:pointer;background:#eae3f8;color:#3b1e6e;font-weight:bold}
+button.primary{background:#6a35c9;color:#fff}
+button.ghost{background:#fff;border:1.5px solid #d7cdea;color:#4a3a6b;font-weight:normal}
+button:disabled{opacity:.5}
+.btnrow{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.btnrow button{flex:1;min-width:130px}
+.code{font-size:42px;letter-spacing:10px;text-align:center;font-weight:bold;color:#3b1e6e;background:#f0ebff;border-radius:12px;padding:12px 6px;margin:6px 0 10px;direction:ltr;font-family:monospace}
+.hint{font-size:12.5px;color:#6b6382;line-height:1.7;margin:8px 0 0}
+.players{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.chip{background:#f0ebff;border-radius:20px;padding:7px 13px;font-size:14px;color:#3b1e6e}
+.chip.me{background:#6a35c9;color:#fff}
+.chip .sc{font-size:12px;opacity:.75;margin-right:4px}
+.setrow{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid #f0ecf8;font-size:14.5px}
+.setrow:last-child{border:none}
+select{font-family:inherit;font-size:15px;padding:9px;border:1.5px solid #d7cdea;border-radius:9px;background:#fff;color:#221b33}
+.qcat{font-size:12.5px;color:#6a35c9;background:#f0ebff;display:inline-block;padding:4px 10px;border-radius:20px;margin-bottom:10px}
+.qtext{font-size:19px;line-height:1.6;font-weight:bold;margin:0 0 14px}
+.opts{display:grid;gap:9px}
+.opt{text-align:right;background:#fff;border:1.5px solid #d7cdea;border-radius:11px;padding:14px;font-size:16px;font-weight:normal;color:#221b33;position:relative;transition:.15s}
+.opt.sel{background:#6a35c9;color:#fff;border-color:#6a35c9}
+.opt.ok{background:#1b7f4f;color:#fff;border-color:#1b7f4f}
+.opt.bad{background:#c62828;color:#fff;border-color:#c62828}
+.opt .tag{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:12px;opacity:.9}
+.timer{height:9px;background:#eae3f8;border-radius:6px;overflow:hidden;margin-bottom:14px}
+.timer i{display:block;height:100%;background:#6a35c9;width:100%;transition:width .25s linear}
+.timer.low i{background:#c62828}
+.meta{display:flex;justify-content:space-between;font-size:13px;color:#6b6382;margin-bottom:8px}
+.lb{list-style:none;padding:0;margin:8px 0 0}
+.lb li{display:flex;justify-content:space-between;padding:11px 13px;border-radius:10px;background:#faf8ff;margin-bottom:7px;font-size:15.5px}
+.lb li:first-child{background:#fff8e1;font-weight:bold}
+.lb .pts{color:#6a35c9;font-weight:bold}
+.status{position:fixed;bottom:10px;right:50%;transform:translateX(50%);background:#221b33;color:#fff;font-size:12.5px;padding:7px 14px;border-radius:20px;opacity:.92;z-index:20;max-width:92vw;text-align:center}
+.status.hide{display:none}
+.big{font-size:44px;text-align:center;margin:6px 0}
+.center{text-align:center}
+.wait{color:#6b6382;font-size:14px;text-align:center;padding:10px 0}
+.answers{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.dot{width:26px;height:26px;border-radius:50%;background:#eae3f8;color:#3b1e6e;font-size:11px;display:flex;align-items:center;justify-content:center}
+.dot.done{background:#6a35c9;color:#fff}
+.wa{background:#25d366;color:#075e54}
+@media(max-width:380px){.code{font-size:34px;letter-spacing:7px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>تريفييا أونلاين</h1>
+  <small>أسئلة في نفس الوقت مع أصحابك — من غير تسجيل ومن غير تحميل</small>
+</header>
+<main>
+  <div id="view"></div>
+  <p class="hint center" style="margin-top:16px"><a href="./" style="color:#6a35c9">كل الأدوات</a></p>
+</main>
+<div class="status hide" id="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script>
+"use strict";
+var $ = function (id) { return document.getElementById(id); };
+var view = $("view"), statusEl = $("status");
+function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]; }); }
+function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function setStatus(msg) { if (!msg) { statusEl.classList.add("hide"); return; } statusEl.textContent = msg; statusEl.classList.remove("hide"); }
+</script>
+<script>
+"use strict";
+/* بنك الأسئلة: [السؤال، الإجابة الصح، ٣ إجابات غلط] */
+var BANK = {
+"عام": [
+["إيه عاصمة فرنسا؟","باريس","روما","مدريد","برلين"],
+["السنة الكبيسة فيها كام يوم؟","366","365","364","367"],
+["إيه أكبر محيط في العالم؟","المحيط الهادي","المحيط الأطلسي","المحيط الهندي","المحيط المتجمد الشمالي"],
+["إيه عملة اليابان؟","الين","اليوان","الوون","الروبية"],
+["لون إيه اللي بيطلع من خلط الأزرق والأصفر؟","أخضر","برتقالي","بنفسجي","بني"],
+["كام قارة في العالم؟","7","5","6","8"],
+["حاسة التذوق مرتبطة بأي عضو؟","اللسان","الأنف","الأذن","الجلد"],
+["إيه الكوكب المعروف بالكوكب الأحمر؟","المريخ","الزهرة","عطارد","المشتري"],
+["السنة الهجرية فيها كام شهر؟","12","10","11","13"],
+["بنقيس درجة الحرارة بإيه؟","الترمومتر","البارومتر","الأميتر","البوصلة"],
+["أكبر حيوان على وجه الأرض؟","الحوت الأزرق","الفيل الأفريقي","الزرافة","القرش الأبيض"],
+["إيه الطائر اللي مابيطيرش؟","النعامة","الحمامة","الصقر","البطة"],
+["كام حاسة أساسية عند الإنسان؟","5","4","6","7"],
+["إيه عاصمة إيطاليا؟","روما","ميلانو","نابولي","تورينو"],
+["إيه أكبر كوكب في المجموعة الشمسية؟","المشتري","زحل","الأرض","نبتون"],
+["كام حرف في الأبجدية العربية؟","28","26","29","30"],
+["إيه عاصمة السعودية؟","الرياض","جدة","مكة المكرمة","الدمام"],
+["الساعة فيها كام دقيقة؟","60","30","90","100"],
+["إيه عاصمة إسبانيا؟","مدريد","برشلونة","إشبيلية","فالنسيا"],
+["أطول برج في العالم موجود في أي مدينة؟","دبي","شنغهاي","نيويورك","طوكيو"]
+],
+"مصر": [
+["إيه عاصمة مصر؟","القاهرة","الإسكندرية","الجيزة","طنطا"],
+["مصر فيها كام محافظة؟","27","25","29","22"],
+["الهرم الأكبر بناه مين؟","خوفو","خفرع","منقرع","رمسيس الثاني"],
+["السد العالي موجود في أي محافظة؟","أسوان","الأقصر","قنا","سوهاج"],
+["قناة السويس بتوصل بين إيه؟","البحر المتوسط والبحر الأحمر","المتوسط والبحر الأسود","الأحمر والخليج العربي","المتوسط وبحيرة قارون"],
+["نهر النيل بيدخل مصر من عند؟","أسوان","الإسكندرية","دمياط","القاهرة"],
+["شعار علم مصر إيه؟","نسر صلاح الدين","هلال ونجمة","تاج ملكي","سيفين متقاطعين"],
+["المتحف المصري القديم في أي ميدان؟","التحرير","العتبة","رمسيس","سفينكس"],
+["برج القاهرة في أي حي؟","الزمالك","المعادي","مصر الجديدة","شبرا"],
+["المدينة المعروفة بعروسة البحر المتوسط؟","الإسكندرية","بورسعيد","دمياط","رشيد"],
+["أبو الهول موجود في أي محافظة؟","الجيزة","القاهرة","الفيوم","الإسماعيلية"],
+["ثورة 25 يناير كانت سنة كام؟","2011","2009","2013","2015"],
+["ثورة 30 يونيو كانت سنة كام؟","2013","2011","2012","2014"],
+["تأميم قناة السويس كان سنة كام؟","1956","1952","1967","1973"],
+["حرب أكتوبر كانت سنة كام؟","1973","1967","1970","1982"],
+["عدد سكان مصر دلوقتي تقريبًا؟","أكتر من 100 مليون","حوالي 50 مليون","حوالي 70 مليون","حوالي 30 مليون"],
+["مدينة سياحية على البحر الأحمر مشهورة بالغوص؟","الغردقة","مرسى مطروح","بلطيم","دمياط"],
+["أول رئيس لمصر بعد ثورة 1952؟","محمد نجيب","جمال عبد الناصر","أنور السادات","حسني مبارك"],
+["الفيوم فيها إيه مشهور؟","بحيرة قارون","السد العالي","قناة السويس","معبد الكرنك"],
+["معبد الكرنك موجود في أي مدينة؟","الأقصر","أسوان","القاهرة","المنيا"]
+],
+"جغرافيا": [
+["إيه أكبر دولة عربية في المساحة؟","الجزائر","السعودية","السودان","ليبيا"],
+["إيه أصغر دولة في العالم؟","الفاتيكان","موناكو","مالطا","سان مارينو"],
+["إيه أخفض نقطة على سطح الأرض؟","البحر الميت","البحر الأحمر","بحيرة طبريا","وادي الموت"],
+["إيه أعلى قمة جبل في العالم؟","إيفرست","كيليمانجارو","مونت بلانك","كي 2"],
+["الصحراء الكبرى موجودة في أي قارة؟","أفريقيا","آسيا","أستراليا","أمريكا الجنوبية"],
+["إيه أطول نهر في أفريقيا؟","النيل","الكونغو","النيجر","الزامبيزي"],
+["إيه عاصمة تركيا؟","أنقرة","إسطنبول","إزمير","بورصة"],
+["إيه أكبر دولة في العالم في المساحة؟","روسيا","كندا","الصين","الولايات المتحدة"],
+["البحر اللي بيفصل مصر عن السعودية؟","البحر الأحمر","البحر المتوسط","البحر الأسود","بحر العرب"],
+["إيه عاصمة المغرب؟","الرباط","الدار البيضاء","مراكش","فاس"],
+["إيه عاصمة الإمارات؟","أبوظبي","دبي","الشارقة","العين"],
+["إيه أكبر جزيرة في العالم؟","جرينلاند","مدغشقر","بورنيو","أيسلندا"],
+["أعلى جبل في أفريقيا؟","كيليمانجارو","إيفرست","جبل كينيا","جبل طارق"],
+["المحيط بين أفريقيا وأمريكا؟","المحيط الأطلسي","المحيط الهادي","المحيط الهندي","المحيط المتجمد"],
+["إيه عاصمة الأردن؟","عمّان","إربد","الزرقاء","العقبة"],
+["إيه عاصمة ألمانيا؟","برلين","ميونخ","هامبورغ","فرانكفورت"],
+["مدينة البتراء الأثرية في أي بلد؟","الأردن","مصر","سوريا","لبنان"],
+["أطول نهر في أوروبا؟","الفولغا","الدانوب","الراين","السين"]
+]
+};
+</script>
+<script>
+"use strict";
+Object.assign(BANK, {
+"علوم": [
+["إيه الرمز الكيميائي للماء؟","H2O","CO2","O2","NaCl"],
+["إيه أكبر عضو في جسم الإنسان؟","الجلد","الكبد","القلب","الرئتين"],
+["أي عضو بيفرز الأنسولين؟","البنكرياس","الكبد","الكلى","الطحال"],
+["إيه الكوكب الأقرب للشمس؟","عطارد","الزهرة","الأرض","المريخ"],
+["النبات بياخد أي غاز في البناء الضوئي؟","ثاني أكسيد الكربون","الأكسجين","النيتروجين","الهيدروجين"],
+["جسم الإنسان البالغ فيه كام عظمة؟","206","200","220","180"],
+["سرعة الضوء تقريبًا كام؟","300 ألف كم في الثانية","30 ألف كم في الثانية","3 مليون كم في الثانية","1000 كم في الثانية"],
+["أي عضو بيضخ الدم في الجسم؟","القلب","الكبد","الرئة","المعدة"],
+["إيه المادة اللي بتدي النبات لونه الأخضر؟","الكلوروفيل","الهيموجلوبين","الكيراتين","الميلانين"],
+["إيه الغاز الأكتر في الغلاف الجوي؟","النيتروجين","الأكسجين","ثاني أكسيد الكربون","الهيدروجين"],
+["الماء بيتجمد عند كام درجة مئوية؟","صفر","100","32","-10"],
+["الإنسان البالغ عنده كام سِن؟","32","28","36","24"],
+["إيه الفيتامين اللي بناخده من الشمس؟","فيتامين د","فيتامين سي","فيتامين أ","فيتامين ب12"],
+["أي عضو بيفلتر الدم؟","الكلى","المعدة","الطحال","الرئة"],
+["إيه الحمض الموجود في المعدة؟","الهيدروكلوريك","الكبريتيك","الستريك","الأسيتيك"],
+["إيه القوة اللي بتجذب الأجسام للأرض؟","الجاذبية","الاحتكاك","المغناطيسية","الطفو"],
+["إيه أصغر وحدة بناء في الكائن الحي؟","الخلية","الذرة","النسيج","العضو"],
+["إيه وحدة قياس القوة؟","النيوتن","الجول","الواط","الأمبير"],
+["إيه العنصر الأكتر وفرة في الكون؟","الهيدروجين","الأكسجين","الحديد","الكربون"],
+["قلب الإنسان فيه كام غرفة؟","4","2","3","5"]
+],
+"تاريخ": [
+["الحرب العالمية التانية انتهت سنة كام؟","1945","1939","1918","1950"],
+["الحرب العالمية الأولى بدأت سنة كام؟","1914","1939","1918","1920"],
+["صلاح الدين حرّر القدس سنة كام؟","1187","1099","1291","1453"],
+["فتح القسطنطينية كان سنة كام؟","1453","1492","1187","1517"],
+["مين فتح مصر من المسلمين؟","عمرو بن العاص","خالد بن الوليد","سعد بن أبي وقاص","طارق بن زياد"],
+["مين قاد فتح الأندلس؟","طارق بن زياد","عمرو بن العاص","صلاح الدين","خالد بن الوليد"],
+["مين وصل أمريكا سنة 1492؟","كولومبوس","ماجلان","فاسكو دا جاما","ماركو بولو"],
+["الحرب الباردة كانت بين إيه؟","أمريكا والاتحاد السوفيتي","أمريكا والصين","فرنسا وألمانيا","اليابان وروسيا"],
+["مين قاد المسلمين في معركة حطين؟","صلاح الدين","خالد بن الوليد","سيف الدين قطز","الظاهر بيبرس"],
+["مين هزم المغول في عين جالوت؟","سيف الدين قطز","صلاح الدين","نور الدين محمود","المعتصم"],
+["مين أول إنسان مشي على القمر؟","نيل أرمسترونج","باز ألدرين","يوري جاجارين","جون جلين"],
+["سور الصين العظيم موجود في أي بلد؟","الصين","اليابان","الهند","كوريا"],
+["مين اكتشف البنسلين؟","ألكسندر فليمنج","لويس باستير","روبرت كوخ","إسحاق نيوتن"],
+["مين أول خليفة بعد النبي؟","أبو بكر الصديق","عمر بن الخطاب","عثمان بن عفان","علي بن أبي طالب"],
+["عاصمة الدولة الأموية كانت فين؟","دمشق","بغداد","القاهرة","الكوفة"],
+["عاصمة الدولة العباسية كانت فين؟","بغداد","دمشق","سامراء","القاهرة"],
+["مين قائد ثورة 1919 في مصر؟","سعد زغلول","مصطفى النحاس","محمد فريد","أحمد عرابي"],
+["الأهرامات اتبنت في عصر أي دولة فرعونية؟","الدولة القديمة","الدولة الحديثة","العصر اليوناني","العصر الروماني"]
+],
+"رياضة": [
+["فريق كرة القدم في الملعب كام لاعب؟","11","10","12","9"],
+["مين كسب كأس العالم 2022؟","الأرجنتين","فرنسا","البرازيل","ألمانيا"],
+["مين كسب كأس العالم 2018؟","فرنسا","كرواتيا","ألمانيا","البرازيل"],
+["أنهي نادي أكتر تتويجًا بدوري أبطال أفريقيا؟","الأهلي المصري","الزمالك","الترجي التونسي","الوداد المغربي"],
+["مباراة كرة القدم فيها كام شوط؟","2","3","4","1"],
+["الشوط في كرة القدم كام دقيقة؟","45","30","40","60"],
+["كرة السلة: كام لاعب من الفريق في الملعب؟","5","6","7","4"],
+["أولمبياد 2021 اتلعبت في أي مدينة؟","طوكيو","باريس","ريو دي جانيرو","لندن"],
+["الكرة الطائرة: كام لاعب في الملعب من كل فريق؟","6","5","7","8"],
+["أهم بطولة للأندية في أوروبا اسمها إيه؟","دوري أبطال أوروبا","كأس الاتحاد الأوروبي","الدوري الأوروبي","كأس السوبر"],
+["البرازيل كسبت كأس العالم كام مرة؟","5","4","6","3"],
+["مين كسب كأس العالم 2014؟","ألمانيا","الأرجنتين","البرازيل","إسبانيا"],
+["البطاقة اللي معناها طرد في كرة القدم لونها إيه؟","الحمراء","الصفراء","الخضراء","الزرقاء"],
+["ليونيل ميسي جنسيته إيه؟","أرجنتينية","برازيلية","أوروغوايانية","إسبانية"],
+["كرة اليد: كام لاعب من الفريق في الملعب؟","7","6","8","5"],
+["مين كسب كأس العالم 2010؟","إسبانيا","هولندا","ألمانيا","إيطاليا"],
+["الكأس الأفريقية للأمم بتنظمها أي جهة؟","الكاف","الفيفا","الأولمبية","الويفا"],
+["مصر كسبت كأس الأمم الأفريقية كام مرة؟","7","5","6","4"]
+]
+});
+</script>
+<script>
+"use strict";
+var CATS = Object.keys(BANK);
+var S = {
+  id: "u" + Math.random().toString(36).slice(2, 8), name: "", code: "", host: false,
+  client: null, topic: "", phase: "home", players: {}, q: null, answers: {}, correct: -1,
+  questions: [], qi: -1, secs: 20, qcount: 10, cat: "عام", timer: null, skew: 0, playing: false
+};
+var CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+
+function makeCode() { var s = ""; for (var i = 0; i < 4; i++) s += CODE_ALPHABET[Math.floor(Math.random() * CODE_ALPHABET.length)]; return s; }
+function playerList() { return Object.keys(S.players).map(function (k) { return { id: k, name: S.players[k].name, score: S.players[k].score || 0 }; }).sort(function (a, b) { return b.score - a.score; }); }
+function pub(msg) { if (S.client && S.client.connected) S.client.publish(S.topic, JSON.stringify(msg), { qos: 0 }); }
+
+function connect(cb) {
+  if (S.client) { if (S.client.connected) cb(); return; }
+  if (!window.mqtt) { setStatus("مكتبة الاتصال ما اتحمّلتش — اتأكد من الإنترنت وجرب تاني"); return; }
+  setStatus("بيتصل…");
+  var c = mqtt.connect("wss://broker.emqx.io:8084/mqtt", {
+    clientId: "trv_" + S.id + "_" + Math.random().toString(36).slice(2, 6),
+    clean: true, connectTimeout: 9000, reconnectPeriod: 4000, keepalive: 30
+  });
+  S.client = c;
+  var done = false;
+  c.on("connect", function () {
+    c.subscribe(S.topic, { qos: 0 });
+    if (!done) { done = true; setStatus("متصل ✓"); setTimeout(function () { setStatus(""); }, 1800); cb(); }
+  });
+  c.on("message", function (topic, payload) {
+    var m; try { m = JSON.parse(payload.toString()); } catch (e) { return; }
+    handleMsg(m);
+  });
+  c.on("error", function () { setStatus("مشكلة في الاتصال…"); });
+  c.on("reconnect", function () { setStatus("بيحاول يتصل تاني…"); });
+  setTimeout(function () { if (!c.connected && !done) setStatus("الاتصال واخد وقت — جرب تدوس تاني أو استخدم لعب فردي"); }, 12000);
+}
+
+function handleMsg(m) {
+  if (m.from === S.id) return;
+  if (S.host) {
+    if (m.t === "join") {
+      if (!S.players[m.from]) S.players[m.from] = { name: m.name || "لاعب", score: 0 };
+      pubState();
+      sendStateTo(m.from);
+      render();
+    } else if (m.t === "ans") {
+      if (S.phase === "q" && m.qi === S.qi && !S.answers[m.from]) {
+        S.answers[m.from] = m.choice;
+        renderQuestion();
+        if (Object.keys(S.answers).length >= Object.keys(S.players).length) setTimeout(function () { reveal(); }, 400);
+      }
+    } else if (m.t === "bye") {
+      delete S.players[m.from]; pubState(); render();
+    } else if (m.t === "hello") {
+      sendStateTo(m.from);
+    }
+  } else if (m.t === "state" && m.code === S.code) {
+    applyState(m);
+  }
+}
+
+function applyState(m) {
+  S.phase = m.phase; S.players = {}; (m.players || []).forEach(function (p) { S.players[p.id] = { name: p.name, score: p.score }; });
+  S.q = m.q || null; S.correct = (typeof m.correct === "number") ? m.correct : -1; S.answers = m.answers || {};
+  S.qi = m.qi; S.hostId = m.hostId;
+  if (m.phase === "q" && S.q) S.skew = Date.now() - m.now;
+  render();
+}
+
+function sendStateTo(id) {
+  var st = stateMsg();
+  st.to = id;
+  pub(st);
+}
+
+function stateMsg() {
+  return {
+    t: "state", from: S.id, code: S.code, hostId: S.hostId || S.id, phase: S.phase,
+    players: playerList(), q: S.q, correct: S.correct, answers: S.answers, qi: S.qi, now: Date.now()
+  };
+}
+function pubState() { var st = stateMsg(); delete st.to; pub(st); if (!S.host) return; }
+
+function buildQuestions() {
+  var pool = [];
+  var cats = (S.cat === "الكل") ? CATS : [S.cat];
+  cats.forEach(function (c) { (BANK[c] || []).forEach(function (row) { pool.push({ cat: c, row: row }); }); });
+  pool = shuffle(pool).slice(0, S.qcount);
+  return pool.map(function (item, idx) {
+    var row = item.row;
+    var opts = shuffle([row[1], row[2], row[3], row[4]]);
+    return { i: idx, n: S.qcount, cat: item.cat, text: row[0], opts: opts, a: opts.indexOf(row[1]) };
+  });
+}
+
+function startGame() {
+  S.questions = buildQuestions();
+  S.qi = -1;
+  Object.keys(S.players).forEach(function (k) { S.players[k].score = 0; });
+  nextQuestion();
+}
+
+function nextQuestion() {
+  S.qi++;
+  if (S.qi >= S.questions.length) return finish();
+  var q = S.questions[S.qi];
+  S.q = { i: q.i, n: q.n, cat: q.cat, text: q.text, opts: q.opts, endsAt: Date.now() + S.secs * 1000 };
+  S.phase = "q"; S.answers = {}; S.correct = -1;
+  pubState(); render();
+  clearTimeout(S.timer);
+  S.timer = setTimeout(reveal, S.secs * 1000 + 250);
+}
+
+function reveal() {
+  if (S.phase !== "q") return;
+  clearTimeout(S.timer);
+  var q = S.questions[S.qi];
+  S.correct = q.a;
+  var left = Math.max(0, (S.q.endsAt - Date.now()) / 1000);
+  Object.keys(S.answers).forEach(function (id) {
+    if (S.answers[id] === q.a && S.players[id]) {
+      S.players[id].score += 10 + Math.round(5 * (left / S.secs));
+    }
+  });
+  S.phase = "reveal";
+  pubState(); render();
+  S.timer = setTimeout(nextQuestion, 4200);
+}
+
+function finish() {
+  S.phase = "end"; S.q = null; S.correct = -1;
+  pubState(); render();
+}
+</script>
+<script>
+"use strict";
+var myAns = { qi: -1, choice: -1 };
+var tickT = null;
+
+function render() {
+  clearInterval(tickT);
+  if (S.phase === "home") return viewHome();
+  if (S.phase === "lobby") return viewLobby();
+  if (S.phase === "q") return viewQuestion();
+  if (S.phase === "reveal") return viewReveal();
+  if (S.phase === "end") return viewEnd();
+}
+
+function renderQuestion() { render(); }
+
+function viewHome() {
+  var saved = "";
+  try { saved = localStorage.getItem("trv_name") || ""; } catch (e) {}
+  view.innerHTML =
+    '<div class="card"><h2>اسمك إيه؟</h2>' +
+    '<input type="text" id="nm" maxlength="14" placeholder="اكتب اسمك" value="' + esc(saved) + '">' +
+    '<div class="btnrow"><button class="primary" id="create">اعمل غرفة جديدة</button></div>' +
+    '<p class="hint">هتاخد كود من ٤ حروف تبعته لأصحابك على واتساب، وكلهم يدخلوا بيه.</p></div>' +
+    '<div class="card"><h2>عندك كود؟</h2>' +
+    '<input type="text" id="code" maxlength="4" placeholder="الكود" style="text-align:center;letter-spacing:6px;font-size:22px;text-transform:uppercase" value="' + esc((new URLSearchParams(location.search)).get("r") || "") + '">' +
+    '<div class="btnrow"><button class="primary" id="join">انضم للغرفة</button><button class="ghost" id="solo">العب لوحدك</button></div></div>' +
+    '<div class="card"><h2>إزاي بتشتغل؟</h2><p class="hint">السؤال بيظهر لكل اللاعبين في نفس اللحظة، وكل واحد بيختار إجابة في ٢٠ ثانية. اللي يجاوب صح وأسرع بياخد نقط أكتر. ' +
+    'الغرفة شغالة على سيرفر عام مجاني، فمحتاج نت للكل. البيانات اللي بتتبعت هي الاسم والإجابات بس.</p></div>';
+  $("create").onclick = function () { startHost(); };
+  $("join").onclick = function () { startJoin(); };
+  $("solo").onclick = function () { startSolo(); };
+  var nm = $("nm");
+  nm.addEventListener("keydown", function (e) { if (e.key === "Enter") $("create").click(); });
+}
+
+function readName() {
+  var el = $("nm");
+  var n = (el && el.value || "").trim().slice(0, 14) || "لاعب";
+  S.name = n;
+  try { localStorage.setItem("trv_name", n); } catch (e) {}
+  return n;
+}
+
+function startHost() {
+  if (!readName()) return;
+  S.code = makeCode(); S.topic = "elbaz/trivia/" + S.code; S.host = true;
+  S.players[S.id] = { name: S.name, score: 0 };
+  S.phase = "lobby";
+  render();
+  connect(function () { pubState(); });
+}
+
+function startJoin() {
+  readName();
+  var c = ($("code") && $("code").value || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  if (c.length !== 4) { setStatus("الكود لازم ٤ حروف"); return; }
+  S.code = c; S.topic = "elbaz/trivia/" + c; S.host = false; S.phase = "lobby";
+  render();
+  connect(function () {
+    pub({ t: "join", from: S.id, name: S.name });
+    setStatus("مستنيين صاحب الغرفة…");
+  });
+}
+
+function startSolo() {
+  readName();
+  S.host = true; S.solo = true; S.code = "----"; S.players[S.id] = { name: S.name, score: 0 };
+  S.phase = "lobby"; S.cat = "الكل"; S.qcount = 10;
+  render();
+  setTimeout(startGame, 300);
+}
+
+function viewLobby() {
+  var isHost = S.host;
+  var link = location.origin + location.pathname + "?r=" + S.code;
+  var waText = "يلا نلعب تريفييا! الكود: " + S.code + "\n" + link;
+  var chips = playerList().map(function (p) {
+    return '<span class="chip' + (p.id === S.id ? " me" : "") + '">' + esc(p.name) + (isHost ? ' <span class="sc">' + p.score + '</span>' : '') + '</span>';
+  }).join("");
+  var settings = "";
+  if (isHost && !S.solo) {
+    settings = '<div class="setrow"><span>الأسئلة</span><select id="qc">' +
+      [10, 15, 20].map(function (n) { return '<option value="' + n + '"' + (n === S.qcount ? " selected" : "") + '>' + n + ' سؤال</option>'; }).join("") + '</select></div>' +
+      '<div class="setrow"><span>الوقت لكل سؤال</span><select id="sc">' +
+      [15, 20, 30].map(function (n) { return '<option value="' + n + '"' + (n === S.secs ? " selected" : "") + '>' + n + ' ثانية</option>'; }).join("") + '</select></div>' +
+      '<div class="setrow"><span>الموضوع</span><select id="ct">' +
+      ["الكل"].concat(CATS).map(function (c) { return '<option value="' + c + '"' + (c === S.cat ? " selected" : "") + '>' + c + '</option>'; }).join("") + '</select></div>';
+  }
+  view.innerHTML =
+    '<div class="card"><h2>الغرفة جاهزة — ابعت الكود ده</h2>' +
+    '<div class="code">' + (S.solo ? "فردي" : esc(S.code)) + '</div>' +
+    (S.solo ? "" : '<div class="btnrow"><a class="wa" style="flex:1;text-align:center;padding:13px;border-radius:10px;text-decoration:none;font-weight:bold" href="https://wa.me/?text=' + encodeURIComponent(waText) + '" target="_blank" rel="noopener">ابعته على واتساب</a>' +
+      '<button class="ghost" id="copy">انسخ اللينك</button></div>') +
+    '<h2 style="margin-top:16px">اللاعبين (' + playerList().length + ')</h2><div class="players">' + chips + '</div>' +
+    (S.solo ? "" : '<p class="hint">الأصحاب بيدخلوا نفس اللينك أو بيكتبوا الكود في الصفحة الرئيسية.</p>') + '</div>' +
+    (isHost ? '<div class="card"><h2>إعدادات اللعبة</h2>' + (S.solo ? '<div class="setrow"><span>10 أسئلة من كل المواضيع</span></div>' : settings) +
+      '<div class="btnrow"><button class="primary" id="start">ابدأ اللعبة</button></div></div>' :
+      '<div class="card"><div class="wait">مستنيين صاحب الغرفة يبدأ اللعبة…</div></div>');
+  if ($("copy")) $("copy").onclick = function () {
+    navigator.clipboard && navigator.clipboard.writeText(link).then(function () { setStatus("اتنسخ ✓"); setTimeout(function () { setStatus(""); }, 1500); });
+  };
+  if (isHost && $("start")) $("start").onclick = function () {
+    if ($("qc")) S.qcount = +$("qc").value;
+    if ($("sc")) S.secs = +$("sc").value;
+    if ($("ct")) S.cat = $("ct").value;
+    startGame();
+  };
+}
+
+function viewQuestion() {
+  var q = S.q; if (!q) return viewLobby();
+  var mine = (myAns.qi === S.qi) ? myAns.choice : -1;
+  var answered = Object.keys(S.answers).length;
+  var total = Object.keys(S.players).length;
+  var dots = playerList().map(function (p) { return '<span class="dot' + (S.answers[p.id] !== undefined ? " done" : "") + '">' + esc(p.name.slice(0, 1)) + '</span>'; }).join("");
+  var opts = q.opts.map(function (o, i) {
+    return '<button class="opt' + (mine === i ? " sel" : "") + '" data-i="' + i + '">' + esc(o) +
+      (mine === i ? '<span class="tag">إجابتك</span>' : '') + '</button>';
+  }).join("");
+  view.innerHTML =
+    '<div class="card"><div class="meta"><span>سؤال ' + (q.i + 1) + ' من ' + q.n + '</span><span>' + answered + ' / ' + total + ' جاوبوا</span></div>' +
+    '<div class="timer" id="tm"><i id="tmb"></i></div>' +
+    '<span class="qcat">' + esc(q.cat) + '</span>' +
+    '<p class="qtext">' + esc(q.text) + '</p>' +
+    '<div class="opts">' + opts + '</div>' +
+    '<div class="answers">' + dots + '</div></div>';
+  view.querySelectorAll(".opt").forEach(function (b) {
+    b.onclick = function () { answer(+b.dataset.i); };
+  });
+  startTick();
+}
+
+function startTick() {
+  var bar = $("tmb"), wrap = $("tm");
+  if (!bar || !S.q) return;
+  clearInterval(tickT);
+  tickT = setInterval(function () {
+    if (!S.q || S.phase !== "q") return clearInterval(tickT);
+    var left = Math.max(0, S.q.endsAt - (Date.now() - S.skew));
+    var pct = Math.max(0, Math.min(100, (left / (S.secs * 1000)) * 100));
+    bar.style.width = pct + "%";
+    if (wrap) wrap.classList.toggle("low", pct < 35);
+    if (left <= 0) clearInterval(tickT);
+  }, 200);
+}
+
+function answer(i) {
+  if (S.phase !== "q" || myAns.qi === S.qi) return;
+  myAns = { qi: S.qi, choice: i };
+  if (S.host) {
+    if (!S.answers[S.id]) {
+      S.answers[S.id] = i;
+      renderQuestion();
+      if (Object.keys(S.answers).length >= Object.keys(S.players).length) setTimeout(reveal, 350);
+    }
+  } else {
+    pub({ t: "ans", from: S.id, qi: S.qi, choice: i });
+    renderQuestion();
+  }
+}
+
+function viewReveal() {
+  var q = S.q || S.questions[S.qi]; if (!q) return viewLobby();
+  var mine = (myAns.qi === S.qi) ? myAns.choice : -1;
+  var opts = q.opts.map(function (o, i) {
+    var cls = "opt";
+    if (i === S.correct) cls += " ok";
+    else if (i === mine) cls += " bad";
+    return '<div class="' + cls + '">' + esc(o) + (i === S.correct ? '<span class="tag">الصح ✓</span>' : (i === mine ? '<span class="tag">إجابتك ✗</span>' : '')) + '</div>';
+  }).join("");
+  var right = Object.keys(S.answers).filter(function (k) { return S.answers[k] === S.correct; });
+  var lb = playerList().slice(0, 6).map(function (p) {
+    return '<li><span>' + esc(p.name) + (right.indexOf(p.id) > -1 ? ' ✓' : '') + '</span><span class="pts">' + p.score + '</span></li>';
+  }).join("");
+  view.innerHTML = '<div class="card"><span class="qcat">' + esc(q.cat) + '</span><p class="qtext">' + esc(q.text) + '</p>' +
+    '<div class="opts">' + opts + '</div></div>' +
+    '<div class="card"><h2>النقط</h2><ul class="lb">' + lb + '</ul></div>';
+}
+
+function viewEnd() {
+  var lb = playerList().map(function (p, i) {
+    var m = ["🥇", "🥈", "🥉"][i] || (i + 1) + ".";
+    return '<li><span>' + m + ' ' + esc(p.name) + '</span><span class="pts">' + p.score + '</span></li>';
+  }).join("");
+  var top = playerList()[0];
+  var shareTxt = "لعبة تريفييا أونلاين: " + (top ? top.name + " كسب بـ" + top.score + " نقطة. " : "") + location.origin + location.pathname;
+  view.innerHTML = '<div class="card center"><div class="big">🏆</div><h2>خلصت اللعبة</h2><ul class="lb" style="text-align:right">' + lb + '</ul></div>' +
+    '<div class="card"><div class="btnrow">' +
+    (S.host ? '<button class="primary" id="again">لعبة جديدة</button>' : '<button class="primary" id="wait">استنى صاحب الغرفة</button>') +
+    '<a class="wa" style="flex:1;text-align:center;padding:13px;border-radius:10px;text-decoration:none;font-weight:bold" href="https://wa.me/?text=' + encodeURIComponent(shareTxt) + '" target="_blank" rel="noopener">شارك النتيجة</a>' +
+    '</div></div>';
+  if ($("again")) $("again").onclick = function () { S.phase = "lobby"; myAns = { qi: -1, choice: -1 }; render(); pubState(); };
+  if ($("wait")) $("wait").onclick = function () { S.phase = "lobby"; render(); };
+}
+
+window.addEventListener("beforeunload", function () { if (S.host && S.client) pub({ t: "bye", from: S.id }); });
+render();
+</script>
+</body>
+</html>
