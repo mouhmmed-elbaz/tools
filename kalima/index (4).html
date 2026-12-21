@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>كلمة — لعبة الكلمة اليومية بالعربي</title>
+<meta name="description" content="لعبة كلمة يومية بالعربي: خمّن كلمة من خمس حروف في ست محاولات. كلمة جديدة كل يوم، نفس الكلمة لكل الناس، ونتيجتك تتشاركها مع أصحابك. مجانية ومن غير تسجيل.">
+<meta name="theme-color" content="#1f6f54">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231f6f54'/%3E%3Ctext x='32' y='45' font-size='36' font-family='sans-serif' font-weight='bold' fill='%23fff' text-anchor='middle'%3E%D9%83%3C/text%3E%3C/svg%3E">
+<meta property="og:title" content="كلمة — لعبة الكلمة اليومية بالعربي">
+<meta property="og:description" content="خمّن كلمة من خمس حروف في ست محاولات. كلمة جديدة كل يوم.">
+<meta property="og:type" content="website">
+<style>
+  :root{
+    --bg:#f6f4ef; --ink:#1c1b19; --muted:#6f6b62;
+    --line:#d9d4c8; --accent:#1f6f54; --accent-soft:#e3efe8;
+    --correct:#1f6f54; --present:#d9a52b; --absent:#8d8a82;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0; padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:"Segoe UI","Noto Kufi Arabic",Tahoma,"Helvetica Neue",Arial,sans-serif;
+    min-height:100dvh; display:flex; flex-direction:column; align-items:center;
+    padding:10px 10px 14px; gap:8px;
+  }
+  header{width:100%; max-width:420px; display:flex; align-items:center; justify-content:space-between; gap:8px}
+  .brand{display:flex; flex-direction:column; gap:2px}
+  h1{margin:0; font-size:30px; letter-spacing:1px; color:var(--accent); font-weight:800}
+  .tag{font-size:12px; color:var(--muted)}
+  .tools{display:flex; gap:6px}
+  .icon-btn{
+    width:38px; height:38px; border-radius:50%; border:1.5px solid var(--line);
+    background:#fff; color:var(--ink); font-size:17px; line-height:1; cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .icon-btn:active{transform:scale(.95)}
+  .hint{
+    display:flex; align-items:center; gap:6px; font-size:13px; color:var(--muted);
+    background:#fff; border:1.5px solid var(--line); border-radius:999px; padding:5px 12px;
+  }
+  .hint b{color:var(--accent); font-weight:700}
+  main{width:100%; max-width:420px; display:flex; flex-direction:column; align-items:center; gap:10px; flex:1}
+  #board{display:grid; grid-template-columns:repeat(5,var(--tile,58px)); gap:6px; justify-content:center; margin-top:2px}
+  .tile{
+    width:var(--tile,58px); height:var(--tile,58px);
+    border:2px solid var(--line); border-radius:10px; background:#fff;
+    display:flex; align-items:center; justify-content:center;
+    font-size:calc(var(--tile,58px) * 0.5); font-weight:700; line-height:1; color:var(--ink);
+    transition:background-color .18s ease, border-color .18s ease, color .18s ease, transform .1s ease;
+    user-select:none;
+  }
+  .tile.filled{border-color:#9b968a}
+  .tile.pop{animation:pop .12s ease}
+  @keyframes pop{0%{transform:scale(1)}50%{transform:scale(1.08)}100%{transform:scale(1)}}
+  .tile.correct{background:var(--correct); border-color:var(--correct); color:#fff}
+  .tile.present{background:var(--present); border-color:var(--present); color:#fff}
+  .tile.absent{background:var(--absent); border-color:var(--absent); color:#fff}
+  .tile.flip{animation:flip .5s ease forwards}
+  @keyframes flip{0%{transform:rotateX(0)}49%{transform:rotateX(90deg)}50%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}
+  #keyboard{width:100%; max-width:420px; display:flex; flex-direction:column; gap:5px; margin-top:auto; padding-top:6px}
+  .krow{display:flex; gap:4px; justify-content:center}
+  .key{
+    flex:1 1 0; min-width:0; height:44px; border-radius:8px; border:none;
+    background:#e6e1d6; color:var(--ink); font-size:17px; font-weight:600;
+    font-family:inherit; cursor:pointer; display:flex; align-items:center; justify-content:center;
+    transition:background-color .15s ease, color .15s ease;
+  }
+  .key:active{transform:scale(.96)}
+  .key.correct{background:var(--correct); color:#fff}
+  .key.present{background:var(--present); color:#fff}
+  .key.absent{background:var(--absent); color:#fff}
+  .key.wide{flex:1.6 1 0; font-size:14px; background:#cfc9bb}
+  #afterGame{display:none; width:100%; max-width:330px; grid-template-columns:1fr 1fr; gap:8px; margin-top:6px}
+  #afterGame.show{display:grid}
+  .btn:focus-visible, .key:focus-visible, .icon-btn:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+  #viewDaily,#viewMatch{width:100%; display:flex; flex-direction:column; align-items:center; gap:8px; flex:1}
+  #viewDaily[hidden],#viewMatch[hidden]{display:none}
+  .mbar{width:100%; max-width:420px; background:#fff; border:1.5px solid var(--line); border-radius:14px; padding:8px 12px; display:flex; flex-direction:column; gap:5px; font-size:13px}
+  .mrow{display:flex; align-items:center; justify-content:space-between; gap:8px}
+  .mcode{font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:19px; font-weight:800; color:var(--accent); letter-spacing:4px; direction:ltr}
+  .mini{border:1.5px solid var(--line); background:var(--bg); border-radius:8px; padding:6px 10px; font-size:12px; font-family:inherit; font-weight:700; color:var(--ink); cursor:pointer}
+  .mstatus{color:var(--muted); font-size:12px; text-align:center; line-height:1.5}
+  #board2{display:grid; grid-template-columns:repeat(5,var(--tile2,58px)); gap:6px; justify-content:center; margin-top:2px}
+  #board2 .tile{width:var(--tile2,58px); height:var(--tile2,58px); font-size:calc(var(--tile2,58px) * 0.5)}
+  #mActions{display:flex; gap:8px; width:100%; max-width:330px}
+  #mActions .btn{flex:1}
+  .challenge-open{max-width:330px}
+  .lbl{font-size:12px; color:var(--muted); margin-bottom:-6px}
+  .inp{width:100%; border:1.5px solid var(--line); border-radius:10px; padding:11px; font-size:16px; font-family:inherit; background:var(--bg); color:var(--ink)}
+  .inp:focus{outline:2px solid var(--accent); outline-offset:1px}
+  .or{text-align:center; font-size:12px; color:var(--muted)}
+  #toast{
+    position:fixed; top:14px; left:50%; transform:translateX(-50%) translateY(-20px);
+    background:var(--ink); color:#fff; padding:9px 16px; border-radius:999px; font-size:14px;
+    opacity:0; pointer-events:none; transition:opacity .2s ease, transform .2s ease; z-index:50; white-space:nowrap;
+  }
+  #toast.show{opacity:1; transform:translateX(-50%) translateY(0)}
+  @media (max-height:700px){
+    footer, details{display:none}
+    h1{font-size:26px}
+    .tag{display:none}
+  }
+  footer{font-size:12px; color:var(--muted); text-align:center; line-height:1.7; max-width:420px; padding-bottom:6px}
+  footer a{color:var(--accent)}
+  dialog{
+    border:none; border-radius:16px; padding:0; width:min(92vw,380px);
+    background:#fff; color:var(--ink); box-shadow:0 18px 50px rgba(0,0,0,.22);
+  }
+  dialog::backdrop{background:rgba(20,20,18,.45)}
+  .sheet{padding:18px 18px 16px; display:flex; flex-direction:column; gap:12px}
+  .sheet h2{margin:0; font-size:20px; color:var(--accent)}
+  .sheet p, .sheet li{font-size:14px; line-height:1.75; margin:0}
+  .sheet ul{margin:0; padding-inline-start:18px; display:flex; flex-direction:column; gap:6px}
+  .swatch{display:inline-block; width:13px; height:13px; border-radius:3px; vertical-align:-2px; margin-inline-end:5px}
+  .stats{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; text-align:center}
+  .stat{background:var(--bg); border-radius:10px; padding:8px 4px}
+  .stat b{display:block; font-size:20px; color:var(--accent)}
+  .stat span{font-size:11px; color:var(--muted)}
+  .btn{
+    border:none; border-radius:10px; padding:12px; font-size:15px; font-weight:700;
+    font-family:inherit; cursor:pointer; width:100%;
+  }
+  .btn.primary{background:var(--accent); color:#fff}
+  .btn.wa{background:#25d366; color:#0b3d1e}
+  .btn.ghost{background:#eee9de; color:var(--ink)}
+  .row2{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+  .answer-box{background:var(--accent-soft); border-radius:10px; padding:10px; text-align:center; font-size:15px}
+  .answer-box b{font-size:22px; color:var(--accent); display:block; margin-top:4px; letter-spacing:2px}
+  .answer-box.mscore{font-size:16px; padding:12px}
+  .answer-box.mscore b{display:inline; font-size:20px; letter-spacing:0; margin:0 4px}
+  .countdown{font-size:13px; color:var(--muted); text-align:center}
+  .countdown b{color:var(--ink); font-variant-numeric:tabular-nums}
+  details{width:100%; max-width:420px; font-size:13px; color:var(--muted); line-height:1.8}
+  details summary{cursor:pointer; color:var(--accent); font-weight:700}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>كلمة</h1>
+    <div class="tag">كلمة عربية جديدة كل يوم</div>
+  </div>
+  <div class="tools">
+    <button class="icon-btn" id="btnHelp" aria-label="طريقة اللعب">؟</button>
+    <button class="icon-btn" id="btnStats" aria-label="إحصائياتي">📊</button>
+  </div>
+</header>
+
+<div id="viewDaily">
+  <div class="hint">كلمة <b id="dayLabel">—</b> · الفئة: <b id="catLabel">—</b></div>
+
+  <main>
+    <div id="board" aria-label="شبكة المحاولات"></div>
+    <div id="afterGame">
+      <button class="btn primary" id="btnShare2">شارك نتيجتك</button>
+      <button class="btn wa" id="btnWa2">واتساب</button>
+    </div>
+    <button class="btn ghost challenge-open" id="btnChallenge">تحدي صاحبك</button>
+  </main>
+</div>
+
+<div id="viewMatch" hidden>
+  <div class="mbar">
+    <div class="mrow">
+      <span>كود التحدي: <b class="mcode" id="mCode">—</b></span>
+      <button class="mini" id="mCopy">نسخ اللينك</button>
+    </div>
+    <div class="mrow">
+      <span id="mWordLabel">كلمة ١/٣</span>
+      <span id="mScore">أنت ٠ • هو ٠</span>
+    </div>
+    <div class="mstatus" id="mStatus">—</div>
+  </div>
+  <main>
+    <div id="board2" aria-label="شبكة تحدي"></div>
+  </main>
+  <div id="mActions">
+    <button class="btn primary" id="mMain">جاهز</button>
+    <button class="btn ghost" id="mLeave">خروج</button>
+  </div>
+</div>
+
+<div id="keyboard" aria-label="كيبورد عربي"></div>
+
+<footer>
+  اللعبة مجانية ومن غير تسجيل، وتقدمك محفوظ على جهازك بس.<br>
+  من <a href="https://mouhmmed-elbaz.github.io/tools/">أدوات مجانية</a>
+</footer>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<dialog id="dlgHelp">
+  <div class="sheet">
+    <h2>طريقة اللعب</h2>
+    <ul>
+      <li>خمّن الكلمة في ٦ محاولات، وكل محاولة كلمة من ٥ حروف.</li>
+      <li><span class="swatch" style="background:#1f6f54"></span>أخضر: الحرف في مكانه الصح.</li>
+      <li><span class="swatch" style="background:#d9a52b"></span>أصفر: الحرف موجود في الكلمة، بس في مكان تاني.</li>
+      <li><span class="swatch" style="background:#8d8a82"></span>رمادي: الحرف مش موجود في الكلمة خالص.</li>
+      <li>كلمة جديدة كل يوم الساعة ١٢ بالليل بتوقيت القاهرة، ونفس الكلمة لكل الناس.</li>
+      <li>تقدر تلعب من الأزرار اللي تحت أو من كيبورد جهازك.</li>
+      <li>«تحدي صاحبك»: تعمل كود وتابعته لصاحبك، وتلعبوا نفس التلات كلمات في نفس الوقت، وأول واحد يخلصهم يكسب.</li>
+    </ul>
+    <button class="btn primary" data-close>تمام</button>
+  </div>
+</dialog>
+
+<dialog id="dlgResult">
+  <div class="sheet">
+    <h2 id="resTitle">—</h2>
+    <div class="answer-box" id="resAnswer">الكلمة كانت <b>—</b></div>
+    <div class="stats">
+      <div class="stat"><b id="stPlayed">٠</b><span>لعبت</span></div>
+      <div class="stat"><b id="stWin">٠٪</b><span>فوز</span></div>
+      <div class="stat"><b id="stStreak">٠</b><span>متتالية</span></div>
+      <div class="stat"><b id="stMax">٠</b><span>أطول سلسلة</span></div>
+    </div>
+    <div class="countdown">الكلمة الجديدة بعد <b id="cd1">--:--:--</b></div>
+    <button class="btn primary" id="btnShare">شارك نتيجتك</button>
+    <div class="row2">
+      <button class="btn wa" id="btnWa">واتساب</button>
+      <button class="btn ghost" data-close>قفل</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="dlgStats">
+  <div class="sheet">
+    <h2>إحصائياتي</h2>
+    <div class="stats">
+      <div class="stat"><b id="stPlayed2">٠</b><span>لعبت</span></div>
+      <div class="stat"><b id="stWin2">٠٪</b><span>فوز</span></div>
+      <div class="stat"><b id="stStreak2">٠</b><span>متتالية</span></div>
+      <div class="stat"><b id="stMax2">٠</b><span>أطول سلسلة</span></div>
+    </div>
+    <div class="countdown">الكلمة الجديدة بعد <b id="cd2">--:--:--</b></div>
+    <button class="btn ghost" data-close>قفل</button>
+  </div>
+</dialog>
+
+<dialog id="dlgChallenge">
+  <div class="sheet">
+    <h2>تحدي صاحبك</h2>
+    <p>تلعبوا نفس التلات كلمات في نفس الوقت، وأول واحد يحلهم كلهم يكسب. تقدر تلعب من غير ما تعمل حساب.</p>
+    <p style="font-size:12px; color:var(--muted)">التحدي بيمشي على سيرفر عام مجاني، فاكتب اسم شهرة بس.</p>
+    <label class="lbl" for="chName">اسمك (اختياري)</label>
+    <input class="inp" id="chName" maxlength="12" placeholder="لاعب" autocomplete="off">
+    <button class="btn primary" id="chCreate">إنشاء تحدي جديد</button>
+    <div class="or">أو</div>
+    <label class="lbl" for="chCode">كود التحدي</label>
+    <input class="inp" id="chCode" maxlength="6" placeholder="ABCDE" autocapitalize="characters" autocomplete="off" dir="ltr" style="text-align:center; letter-spacing:4px">
+    <button class="btn ghost" id="chJoin">انضمام</button>
+    <button class="btn ghost" data-close>قفل</button>
+  </div>
+</dialog>
+
+<dialog id="dlgMatchEnd">
+  <div class="sheet">
+    <h2 id="meTitle">—</h2>
+    <div class="answer-box mscore" id="meScoreBox">—</div>
+    <button class="btn wa" id="meShare">شارك في واتساب</button>
+    <div class="row2">
+      <button class="btn primary" id="meAgain">تحدي تاني</button>
+      <button class="btn ghost" id="meClose">قفل</button>
+    </div>
+  </div>
+</dialog>
+
+<details>
+  <summary>عن اللعبة</summary>
+  <p>«كلمة» لعبة كلمة يومية بالعربي، زي ألعاب تخمين الكلمات العالمية بس بالعربي. كل يوم كلمة واحدة من خمس حروف، وكل الناس بتلعب نفس الكلمة في نفس اليوم. خمّن في ٦ محاولات، والألوان بتقولك كل حرف فين. بعد ما تخلص، تقدر تشارك نتيجتك مع أصحابك من غير ما تبان الكلمة. وفيه كمان تحدي بين اتنين: تعمل كود، تبعت اللينك لصاحبك، وتلعبوا نفس التلات كلمات في نفس الوقت، وأول واحد يخلصهم يكسب.</p>
+</details>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- data ---------- */
+  var CATS = {
+    "أكل وشرب": ["طماطم","بطاطس","ملعقة","سكينة","شوربة","فطيرة","حلاوة","زبادي","جمبري","ملوحة","طحينة","بامية","لوبيا","فواكه","بطيخة","زيتون","صينية"],
+    "حيوانات": ["زرافة","دجاجة","حمامة","عصفور","دلفين","تمساح","ثعبان","فراشة","بعوضة","ذبابة","صرصور","باندا","كوالا","طاووس","كناري","سحلية","زرزور"],
+    "بيت وأثاث": ["نافذة","طاولة","ثلاجة","غسالة","مروحة","مكواة","مغسلة","منشفة","فرشاة","ستارة","سجادة","وسادة","مرتبة","خزانة","شماعة","مكنسة","مصباح","أرضية","عمارة","بوابة","مفتاح","برواز"],
+    "مدرسة وتعليم": ["مدرسة","جامعة","كراسة","حاسبة","سبورة","أستاذ","تلميذ","مكتبة","مسطرة","ممحاة","تلوين","صلصال","خريطة","قاموس","شهادة","تعليم"],
+    "شغل وفلوس": ["محاسب","مهندس","وظيفة","تقرير","قائمة","نموذج","إحصاء","مصروف","إيراد","صندوق","مخزون","بضاعة","منافس","تجارة","صناعة","زراعة","سياحة","شراكة","اتفاق","توقيع","ضريبة","تأمين","خسارة","إيصال","علاوة","إجازة","تقويم","ميزان","دولار"],
+    "صحة": ["عيادة","عملية","جراحة","إسعاف","تطعيم","تحليل","فيروس","مناعة","ضمادة","تخدير","أمعاء","أسنان","أعصاب","حرارة","برودة","نظافة","صابون","معجون","شامبو","منديل","دكتور","ممرضة"],
+    "سفر ومواصلات": ["سيارة","طائرة","دراجة","شاحنة","باخرة","تذكرة","سفينة","غواصة","صاروخ","حافلة","كوبري","عربية","ميدان","جمارك","عاصمة"],
+    "طبيعة": ["صحراء","عاصفة","رطوبة","أمطار","عواصف","فيضان","زلزال","بركان","إعصار","جائحة","بحيرة","جزيرة"],
+    "تكنولوجيا": ["حاسوب","تلفاز","تطبيق","راديو","فيديو","تسجيل","سماعة","ذاكرة"],
+    "ملابس": ["ملابس","جاكيت","فستان","عباية","سلسلة","أسورة","نظارة"],
+    "ألعاب ورياضة": ["رياضة","بطولة","جائزة","شطرنج","عروسة","دبدوب"],
+    "مدن وأماكن": ["قاهرة","مدينة","سفارة","سينما","مزرعة","حديقة"],
+    "دين": ["إسلام","إيمان","تفسير","شريعة","عقيدة"],
+    "حالات ومشاعر": ["تعبان","جوعان","عطشان","زعلان","فرحان","غضبان","مبسوط","مشغول"],
+    "كلمات متنوعة": ["حكاية","رواية","أغنية","حقيقة","بداية","نهاية","مشروع","تجربة","نتيجة","مشكلة","تاريخ","محكمة","محامي","قانون","حكومة","جريمة","حرامي","إنسان","عائلة","مسلسل","رسالة","إعلان","محفظة","أجندة","قصيدة","أمثال"]
+  };
+
+  var LETTERS = "ابتثجحخدذرزسشصضطظعغفقكلمنهوي".split("");
+
+  var KEY_ROWS = [
+    "ضصثقفغعهخحج".split(""),
+    "شسيبلاتنمك".split(""),
+    ["ظ","ط","ذ","د","ز","ر","و","ء"],
+    ["ENTER","BACK"]
+  ];
+
+  var SITE = "https://mouhmmed-elbaz.github.io/tools/kalima/";
+  var MAX_TRIES = 6;
+  var WORD_LEN = 5;
+  var DAY_ONE = "2026-12-22";
+  var STORE = "kalima.v1";
+
+  /* ---------- normalisation ---------- */
+  var NORM = {"أ":"ا","إ":"ا","آ":"ا","ٱ":"ا","ى":"ي","ئ":"ي","ؤ":"و","ة":"ه"};
+  function normChar(ch){
+    if (NORM[ch]) return NORM[ch];
+    return ch;
+  }
+  function normWord(w){
+    var out = "";
+    for (var i=0;i<w.length;i++){
+      var ch = w[i];
+      if (ch === "\u0640") continue;                    // tatweel
+      if (/[\u064B-\u065F\u0670]/.test(ch)) continue;   // diacritics
+      if (ch === " ") continue;
+      out += normChar(ch);
+    }
+    return out;
+  }
+  function isArabicLetter(ch){
+    return LETTERS.indexOf(ch) !== -1 || ch === "ء";
+  }
+
+  /* ---------- word list ---------- */
+  var WORDS = [];
+  Object.keys(CATS).forEach(function(cat){
+    CATS[cat].forEach(function(w){
+      var k = normWord(w);
+      if (k.length === WORD_LEN) WORDS.push({ w: w, k: k, cat: cat });
+    });
+  });
+  (function shuffle(){
+    var seed = 20261222;
+    function rnd(){
+      seed = (seed + 0x6D2B79F5) | 0;
+      var t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    }
+    for (var i = WORDS.length - 1; i > 0; i--){
+      var j = Math.floor(rnd() * (i + 1));
+      var tmp = WORDS[i]; WORDS[i] = WORDS[j]; WORDS[j] = tmp;
+    }
+  })();
+
+  /* ---------- dates ---------- */
+  function cairoDate(){
+    try{
+      return new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Cairo", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+    }catch(e){
+      var d = new Date();
+      return d.getFullYear() + "-" + ("0"+(d.getMonth()+1)).slice(-2) + "-" + ("0"+d.getDate()).slice(-2);
+    }
+  }
+  function toUTC(dateStr){
+    var p = dateStr.split("-");
+    return Date.UTC(+p[0], +p[1]-1, +p[2]);
+  }
+  function dayNumber(){
+    var n = Math.floor((toUTC(cairoDate()) - toUTC(DAY_ONE)) / 86400000) + 1;
+    return n < 1 ? 1 : n;
+  }
+  function msToNextWord(){
+    var parts;
+    try{
+      parts = new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Cairo", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false }).formatToParts(new Date());
+    }catch(e){
+      parts = null;
+    }
+    var h = 0, m = 0, s = 0;
+    if (parts){
+      parts.forEach(function(p){
+        if (p.type === "hour") h = parseInt(p.value, 10) % 24;
+        if (p.type === "minute") m = parseInt(p.value, 10);
+        if (p.type === "second") s = parseInt(p.value, 10);
+      });
+    } else {
+      var d = new Date(); h = d.getHours(); m = d.getMinutes(); s = d.getSeconds();
+    }
+    return (86400 - (h*3600 + m*60 + s)) * 1000;
+  }
+  function ar(n){
+    var map = "٠١٢٣٤٥٦٧٨٩";
+    return String(n).replace(/[0-9]/g, function(d){ return map[+d]; });
+  }
+  function pad2(n){ return n < 10 ? "0" + n : "" + n; }
+
+  /* ---------- state ---------- */
+  var today = dayNumber();
+  var answer = WORDS[(today - 1) % WORDS.length];
+
+  function emptyStats(){ return { played: 0, won: 0, streak: 0, max: 0, lastDay: 0 }; }
+  function loadAll(){
+    try{
+      var raw = localStorage.getItem(STORE);
+      if (!raw) return { day: today, guesses: [], status: "playing", stats: emptyStats() };
+      var s = JSON.parse(raw);
+      if (!s || typeof s !== "object") throw new Error("bad");
+      if (s.day !== today){
+        return { day: today, guesses: [], status: "playing", stats: s.stats || emptyStats() };
+      }
+      s.stats = s.stats || emptyStats();
+      s.guesses = s.guesses || [];
+      s.status = s.status || "playing";
+      return s;
+    }catch(e){
+      return { day: today, guesses: [], status: "playing", stats: emptyStats() };
+    }
+  }
+  function save(){
+    try{ localStorage.setItem(STORE, JSON.stringify(state)); }catch(e){}
+  }
+
+  var state = loadAll();
+  var cur = "";
+  var busy = false;
+
+  /* ---------- dom ---------- */
+  var boardEl = document.getElementById("board");
+  var kbEl = document.getElementById("keyboard");
+  var toastEl = document.getElementById("toast");
+  var catEl = document.getElementById("catLabel");
+  var dlgHelp = document.getElementById("dlgHelp");
+  var dlgResult = document.getElementById("dlgResult");
+  var dlgStats = document.getElementById("dlgStats");
+
+  var tileEls = [];
+  for (var r = 0; r < MAX_TRIES; r++){
+    var rowEls = [];
+    for (var c = 0; c < WORD_LEN; c++){
+      var t = document.createElement("div");
+      t.className = "tile";
+      t.setAttribute("role", "img");
+      boardEl.appendChild(t);
+      rowEls.push(t);
+    }
+    tileEls.push(rowEls);
+  }
+
+  var keyEls = {};
+  KEY_ROWS.forEach(function(row){
+    var rowEl = document.createElement("div");
+    rowEl.className = "krow";
+    row.forEach(function(k){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "key";
+      if (k === "ENTER"){ b.textContent = "إدخال"; b.className += " wide"; b.dataset.k = "ENTER"; }
+      else if (k === "BACK"){ b.textContent = "حذف"; b.className += " wide"; b.dataset.k = "BACK"; }
+      else { b.textContent = k; b.dataset.k = k; keyEls[k] = b; }
+      b.addEventListener("click", function(){ onKey(b.dataset.k); });
+      rowEl.appendChild(b);
+    });
+    kbEl.appendChild(rowEl);
+  });
+
+  function toast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function(){ toastEl.classList.remove("show"); }, 1400);
+  }
+
+  /* ---------- evaluation ---------- */
+  function evaluate(guess, ans){
+    var res = ["absent","absent","absent","absent","absent"];
+    var counts = {};
+    var i;
+    for (i = 0; i < WORD_LEN; i++){
+      if (guess[i] === ans[i]) res[i] = "correct";
+      else counts[ans[i]] = (counts[ans[i]] || 0) + 1;
+    }
+    for (i = 0; i < WORD_LEN; i++){
+      if (res[i] === "correct") continue;
+      if (counts[guess[i]] > 0){ res[i] = "present"; counts[guess[i]]--; }
+    }
+    return res;
+  }
+
+  /* ---------- render ---------- */
+  function renderBoard(animateRow){
+    for (var r = 0; r < MAX_TRIES; r++){
+      var g = state.guesses[r];
+      for (var c = 0; c < WORD_LEN; c++){
+        var el = tileEls[r][c];
+        el.className = "tile";
+        var ch = "";
+        if (g){ ch = g.w[c]; el.classList.add(g.res[c]); }
+        else if (r === state.guesses.length && state.status === "playing" && cur[c]){ ch = cur[c]; el.classList.add("filled"); }
+        el.textContent = ch;
+        if (animateRow === r && g){
+          el.classList.add("flip");
+          el.style.animationDelay = (c * 90) + "ms";
+        } else {
+          el.style.animationDelay = "";
+        }
+      }
+    }
+    updateKeys();
+  }
+
+  function updateKeys(){
+    var best = {};
+    var order = { absent: 1, present: 2, correct: 3 };
+    state.guesses.forEach(function(g){
+      for (var i = 0; i < WORD_LEN; i++){
+        var ch = g.w[i], st = g.res[i];
+        if (!best[ch] || order[st] > order[best[ch]]) best[ch] = st;
+      }
+    });
+    Object.keys(keyEls).forEach(function(ch){
+      var el = keyEls[ch];
+      el.classList.remove("correct","present","absent");
+      if (best[ch]) el.classList.add(best[ch]);
+    });
+  }
+
+  /* ---------- stats ---------- */
+  function bumpStats(won){
+    var s = state.stats;
+    if (s.lastDay === today) return;
+    s.played++;
+    if (won){ s.won++; s.streak = (s.lastDay === today - 1 ? s.streak : 0) + 1; }
+    else { s.streak = 0; }
+    if (s.streak > s.max) s.max = s.streak;
+    s.lastDay = today;
+    save();
+  }
+  function statsHtml(){
+    var s = state.stats;
+    var pct = s.played ? Math.round((s.won / s.played) * 100) : 0;
+    var ids = ["stPlayed","stWin","stStreak","stMax"];
+    var ids2 = ["stPlayed2","stWin2","stStreak2","stMax2"];
+    var vals = [ar(s.played), ar(pct) + "٪", ar(s.streak), ar(s.max)];
+    ids.forEach(function(id, i){ var e = document.getElementById(id); if (e) e.textContent = vals[i]; });
+    ids2.forEach(function(id, i){ var e = document.getElementById(id); if (e) e.textContent = vals[i]; });
+  }
+
+  /* ---------- share ---------- */
+  function shareText(){
+    var score = state.status === "won" ? state.guesses.length : "X";
+    var lines = state.guesses.map(function(g){
+      return "\u200F" + g.res.map(function(s){
+        return s === "correct" ? "🟩" : (s === "present" ? "🟨" : "⬛");
+      }).join("");
+    });
+    return "كلمة " + ar(today) + " " + (score === "X" ? "X" : ar(score)) + "/" + ar(MAX_TRIES) + "\n" + lines.join("\n") + "\n" + SITE;
+  }
+  function copyText(text, done){
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text, done); });
+    } else {
+      fallbackCopy(text, done);
+    }
+  }
+  function fallbackCopy(text, done){
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try{ document.execCommand("copy"); done(); }catch(e){ toast("مش قادر أنسخ، اختار النص وانسخه بإيدك"); }
+    document.body.removeChild(ta);
+  }
+
+  /* ---------- countdown ---------- */
+  function tick(){
+    var ms = msToNextWord();
+    var total = Math.floor(ms / 1000);
+    var h = Math.floor(total / 3600), m = Math.floor((total % 3600) / 60), s = total % 60;
+    var txt = ar(pad2(h)) + ":" + ar(pad2(m)) + ":" + ar(pad2(s));
+    ["cd1","cd2"].forEach(function(id){
+      var e = document.getElementById(id);
+      if (e) e.textContent = txt;
+    });
+  }
+  setInterval(tick, 1000);
+  tick();
+
+  /* ---------- result ---------- */
+  function finish(won){
+    state.status = won ? "won" : "lost";
+    bumpStats(won);
+    save();
+    renderBoard();
+    document.getElementById("resTitle").textContent = won
+      ? (state.guesses.length === 1 ? "من أول محاولة!" : "حليتها في " + ar(state.guesses.length) + " محاولات")
+      : "خسرت المرة دي";
+    document.getElementById("resAnswer").innerHTML = "الكلمة كانت <b>" + answer.w + "</b>";
+    statsHtml();
+    setTimeout(function(){
+      if (typeof dlgResult.showModal === "function") dlgResult.showModal();
+      else dlgResult.setAttribute("open","");
+    }, won ? 900 : 1100);
+  }
+
+  /* ---------- input ---------- */
+  function onKey(k){
+    if (M.on){ mOnKey(k); return; }
+    if (busy) return;
+    if (state.status !== "playing"){
+      toast("كلمة النهاردة خلصت، استنى بكرة");
+      return;
+    }
+    if (k === "ENTER"){ submit(); return; }
+    if (k === "BACK"){
+      if (cur.length){
+        cur = cur.slice(0, -1);
+        renderBoard();
+      }
+      return;
+    }
+    if (cur.length >= WORD_LEN) return;
+    cur += k;
+    renderBoard();
+    var el = tileEls[state.guesses.length][cur.length - 1];
+    if (el){ el.classList.add("pop"); }
+  }
+
+  function submit(){
+    if (cur.length < WORD_LEN){ toast("الكلمة " + ar(WORD_LEN) + " حروف"); return; }
+    if (state.guesses.some(function(g){ return g.w === cur; })){ toast("جربت الكلمة دي قبل كده"); return; }
+    var res = evaluate(cur, answer.k);
+    state.guesses.push({ w: cur, res: res });
+    cur = "";
+    save();
+    var rowIdx = state.guesses.length - 1;
+    renderBoard(rowIdx);
+    busy = true;
+    setTimeout(function(){
+      busy = false;
+      if (state.guesses[rowIdx].w === answer.k){ finish(true); }
+      else if (state.guesses.length >= MAX_TRIES){ finish(false); }
+    }, WORD_LEN * 90 + 480);
+  }
+
+  document.addEventListener("keydown", function(e){
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === "Enter"){ onKey("ENTER"); e.preventDefault(); return; }
+    if (e.key === "Backspace"){ onKey("BACK"); e.preventDefault(); return; }
+    if (e.key && e.key.length === 1){
+      var ch = normChar(e.key);
+      if (isArabicLetter(ch)){ onKey(ch); e.preventDefault(); }
+    }
+  });
+
+  document.getElementById("btnHelp").addEventListener("click", function(){ dlgHelp.showModal(); });
+  document.getElementById("btnStats").addEventListener("click", function(){ statsHtml(); tick(); dlgStats.showModal(); });
+  document.getElementById("btnShare").addEventListener("click", function(){
+    copyText(shareText(), function(){ toast("النتيجة اتنسخت، ابعتا لأصحابك"); });
+  });
+  document.getElementById("btnWa").addEventListener("click", function(){
+    window.open("https://wa.me/?text=" + encodeURIComponent(shareText()), "_blank");
+  });
+  document.getElementById("btnShare2").addEventListener("click", function(){
+    copyText(shareText(), function(){ toast("النتيجة اتنسخت، ابعتا لأصحابك"); });
+  });
+  document.getElementById("btnWa2").addEventListener("click", function(){
+    window.open("https://wa.me/?text=" + encodeURIComponent(shareText()), "_blank");
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-close]"), function(b){
+    b.addEventListener("click", function(){
+      var d = b.closest("dialog");
+      if (d) d.close();
+    });
+  });
+  [dlgHelp, dlgResult, dlgStats].forEach(function(d){
+    d.addEventListener("click", function(e){ if (e.target === d) d.close(); });
+  });
+
+  /* ---------- fit ---------- */
+  function fitBoard(){
+    var vh = window.innerHeight;
+    var vw = document.documentElement.clientWidth;
+    var head = document.querySelector("header").offsetHeight;
+    var kb = document.getElementById("keyboard").offsetHeight;
+    var extra = 46;
+    var maxW = (Math.min(vw, 420) - 20 - 4 * 6) / 5;
+    var hint = document.querySelector(".hint").offsetHeight;
+    var avail = vh - head - hint - kb - extra;
+    var size = Math.floor(Math.min(maxW, (avail - 30) / 6, 64));
+    if (size < 34) size = 34;
+    boardEl.style.setProperty("--tile", size + "px");
+    var bar = document.querySelector(".mbar");
+    var acts = document.getElementById("mActions");
+    var barH = bar ? bar.offsetHeight : 80;
+    var actH = acts ? acts.offsetHeight : 50;
+    var avail2 = vh - head - kb - barH - actH - extra - 14;
+    var s2 = Math.floor(Math.min(maxW, (avail2 - 30) / 6, 64));
+    if (s2 < 30) s2 = 30;
+    document.getElementById("board2").style.setProperty("--tile2", s2 + "px");
+  }
+  window.addEventListener("resize", fitBoard);
+  window.addEventListener("orientationchange", function(){ setTimeout(fitBoard, 250); });
+
+  /* ---------- boot ---------- */
+  catEl.textContent = answer.cat;
+  document.getElementById("dayLabel").textContent = ar(today);
+  fitBoard();
+  renderBoard();
+  statsHtml();
+  if (state.status !== "playing"){
+    document.getElementById("afterGame").classList.add("show");
+  }
+
+  /* ================= تحدي صاحبك (اونلاين بين اتنين) ================= */
+  var BROKERS = ["wss://broker.hivemq.com:8884/mqtt", "wss://broker.emqx.io:8084/mqtt"];
+
+  function encStr(x){ return new TextEncoder().encode(x); }
+  function vint(n){ var o = []; do { var b = n % 128; n = Math.floor(n / 128); if (n > 0) b |= 128; o.push(b); } while (n > 0); return o; }
+  function catBytes(){
+    var a = [].slice.call(arguments), n = 0;
+    a.forEach(function(x){ n += x.length; });
+    var o = new Uint8Array(n), p = 0;
+    a.forEach(function(x){ o.set(x, p); p += x.length; });
+    return o;
+  }
+  function mkPkt(h, body){ var l = vint(body.length); var b = new Uint8Array(1 + l.length + body.length); b[0] = h; b.set(l, 1); b.set(body, 1 + l.length); return b; }
+  function mqUtf(x){ var e = encStr(x); var o = new Uint8Array(2 + e.length); o[0] = e.length >> 8; o[1] = e.length & 255; o.set(e, 2); return o; }
+  function pktConnect(id){ return mkPkt(0x10, catBytes(mqUtf("MQTT"), new Uint8Array([4, 2, 0, 60]), mqUtf(id))); }
+  function pktSub(pid, topic){ return mkPkt(0x82, catBytes(new Uint8Array([pid >> 8, pid & 255]), mqUtf(topic), new Uint8Array([0]))); }
+  function pktPub(topic, payload){ return mkPkt(0x30, catBytes(mqUtf(topic), encStr(payload))); }
+
+  var MQ = {
+    ws: null, topic: null, onMsg: null, onState: null, bi: 0, alive: false, ping: null, retry: 0, closed: true, cid: null,
+    open: function(topic, onMsg, onState){
+      this.close();
+      this.topic = topic; this.onMsg = onMsg; this.onState = onState;
+      this.closed = false; this.bi = 0; this.retry = 0;
+      this.cid = "k" + Math.random().toString(36).slice(2, 10);
+      this.tryConnect();
+    },
+    tryConnect: function(){
+      var self = this;
+      if (self.closed) return;
+      var url = BROKERS[self.bi % BROKERS.length];
+      if (self.onState) self.onState("connecting");
+      var done = false, ws;
+      try { ws = new WebSocket(url); } catch (e) { self.failover(); return; }
+      ws.binaryType = "arraybuffer";
+      var to = setTimeout(function(){ if (!done){ done = true; try { ws.close(); } catch (e) {} self.failover(); } }, 7000);
+      ws.onopen = function(){ try { ws.send(pktConnect(self.cid)); } catch (e) {} };
+      ws.onmessage = function(ev){
+        var d = new Uint8Array(ev.data), type = d[0] >> 4;
+        if (type === 2){ try { ws.send(pktSub(1, self.topic)); } catch (e) {} }
+        else if (type === 9){
+          done = true; clearTimeout(to);
+          self.ws = ws; self.alive = true; self.retry = 0;
+          clearInterval(self.ping);
+          self.ping = setInterval(function(){ try { ws.send(new Uint8Array([0xC0, 0])); } catch (e) {} }, 40000);
+          if (self.onState) self.onState("online");
+        }
+        else if (type === 3){
+          var i = 1, mult = 1, len = 0, b;
+          do { b = d[i++]; len += (b & 127) * mult; mult *= 128; } while (b & 128);
+          var tl = (d[i] << 8) | d[i + 1]; i += 2;
+          var topic = new TextDecoder().decode(d.slice(i, i + tl)); i += tl;
+          if (topic !== self.topic) return;
+          var msg = new TextDecoder().decode(d.slice(i));
+          try { if (self.onMsg) self.onMsg(JSON.parse(msg)); } catch (e) {}
+        }
+      };
+      ws.onerror = function(){ if (!done){ done = true; clearTimeout(to); self.failover(); } };
+      ws.onclose = function(){
+        if (!done){ done = true; clearTimeout(to); self.failover(); return; }
+        if (self.closed) return;
+        self.alive = false; clearInterval(self.ping);
+        if (self.onState) self.onState("offline");
+        self.retry++;
+        if (self.retry <= 6) setTimeout(function(){ self.tryConnect(); }, 2500);
+        else if (self.onState) self.onState("dead");
+      };
+    },
+    failover: function(){
+      this.bi++;
+      if (this.closed) return;
+      if (this.bi < BROKERS.length * 3){ if (this.onState) this.onState("retry"); setTimeout(this.tryConnect.bind(this), 600); }
+      else if (this.onState) this.onState("dead");
+    },
+    send: function(obj){ if (this.ws && this.ws.readyState === 1){ try { this.ws.send(pktPub(this.topic, JSON.stringify(obj))); } catch (e) {} } },
+    close: function(){
+      this.closed = true; clearInterval(this.ping);
+      try { if (this.ws) this.ws.close(); } catch (e) {}
+      this.ws = null; this.alive = false;
+    }
+  };
+
+  function hashStr(x){ var h = 2166136261; for (var i = 0; i < x.length; i++){ h ^= x.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  function wordsFor(code, round){
+    var out = [], used = {}, r = 0;
+    while (out.length < 3){
+      var idx = hashStr(code + "#" + round + "#" + r) % WORDS.length;
+      while (used[idx]) idx = (idx + 1) % WORDS.length;
+      used[idx] = 1; out.push(WORDS[idx]); r++;
+    }
+    return out;
+  }
+  function randCode(){
+    var abc = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", o = "";
+    for (var i = 0; i < 5; i++) o += abc[Math.floor(Math.random() * abc.length)];
+    return o;
+  }
+
+  var M = {
+    on: false, code: null, id: "p" + Math.random().toString(36).slice(2, 9), name: "لاعب",
+    host: false, peer: null, replied: false, state: "idle", round: 0,
+    words: [], idx: 0, guesses: [], solved: 0, fails: 0,
+    startTs: 0, playing: false, myDone: false, myMs: 0,
+    peerS: 0, peerF: 0, peerDone: false, peerMs: 0, ended: false
+  };
+  var mCur = "";
+  var mBusy = false;
+
+  var board2El = document.getElementById("board2");
+  var mTiles = [];
+  (function(){
+    for (var r = 0; r < MAX_TRIES; r++){
+      var row = [];
+      for (var c = 0; c < WORD_LEN; c++){
+        var t = document.createElement("div");
+        t.className = "tile";
+        board2El.appendChild(t);
+        row.push(t);
+      }
+      mTiles.push(row);
+    }
+  })();
+
+  function $(id){ return document.getElementById(id); }
+  function showView(which){
+    $("viewDaily").hidden = which !== "daily";
+    $("viewMatch").hidden = which !== "match";
+    fitBoard();
+  }
+  function mSend(obj){
+    obj.id = M.id;
+    MQ.send(obj);
+  }
+  function mWord(){ return M.words[M.idx] || M.words[0]; }
+
+  function mRender(){
+    var word = mWord();
+    $("mWordLabel").textContent = "كلمة " + ar(Math.min(M.idx + 1, 3)) + "/٣";
+    for (var r = 0; r < MAX_TRIES; r++){
+      var g = M.guesses[r];
+      for (var c = 0; c < WORD_LEN; c++){
+        var el = mTiles[r][c];
+        el.className = "tile";
+        var ch = "";
+        if (g){ ch = g.w[c]; el.classList.add(g.res[c]); }
+        else if (r === M.guesses.length && M.playing && mCur[c]){ ch = mCur[c]; el.classList.add("filled"); }
+        el.textContent = ch;
+      }
+    }
+    // keys
+    var best = {}, order = { absent: 1, present: 2, correct: 3 };
+    M.guesses.forEach(function(g){
+      for (var i = 0; i < WORD_LEN; i++){
+        var ch = g.w[i], st = g.res[i];
+        if (!best[ch] || order[st] > order[best[ch]]) best[ch] = st;
+      }
+    });
+    Object.keys(keyEls).forEach(function(ch){
+      var el = keyEls[ch];
+      el.classList.remove("correct", "present", "absent");
+      if (M.on && best[ch]) el.classList.add(best[ch]);
+    });
+  }
+
+  function mStatus(){
+    var s = $("mStatus");
+    if (!MQ.alive && (MQ.retry > 0 || M.state === "waiting")) return "بندور على السيرفر…";
+    if (M.state === "waiting"){
+      if (!M.peer) return M.host ? "ابعت الكود أو اللينك لصاحبك، ومستنيينه يدخل" : "مستنيين صاحبك يبدأ التحدي";
+      return M.host ? "صاحبك معاك، اضغط ابدأ التحدي" : "صاحبك معاك، مستنيينه يبدأ";
+    }
+    if (M.state === "playing") return M.playing ? "يلا، حل الكلمة الأول" : "استعد…";
+    if (M.state === "over") return "التحدي خلص";
+    return "";
+  }
+  function mBar(){
+    $("mScore").textContent = "أنت " + ar(M.solved) + " • هو " + ar(M.peerS);
+    $("mStatus").textContent = mStatus();
+    var main = $("mMain");
+    if (M.state === "waiting"){
+      main.hidden = false;
+      main.textContent = M.host ? (M.peer ? "ابدأ التحدي" : "استنى صاحبك") : "استنى صاحبك";
+      main.disabled = false;
+    } else if (M.state === "playing"){
+      main.hidden = true;
+    } else {
+      main.hidden = false;
+      main.textContent = "تحدي تاني";
+      main.disabled = false;
+    }
+  }
+  function mResetRound(round){
+    M.round = (typeof round === "number" && round >= 0) ? round : M.round + 1;
+    M.words = wordsFor(M.code, M.round);
+    M.idx = 0; M.guesses = []; M.solved = 0; M.fails = 0;
+    M.myDone = false; M.myMs = 0; M.peerDone = false; M.peerS = 0; M.peerF = 0; M.peerMs = 0;
+    M.playing = false; M.ended = false; mCur = ""; mBusy = false;
+    M.state = "waiting";
+    mRender(); mBar();
+  }
+
+  function mBeginRoom(code, host){
+    M.on = true; M.code = code; M.host = host; M.peer = null; M.replied = false;
+    M.round = 0;
+    M.words = wordsFor(code, 0);
+    M.idx = 0; M.guesses = []; M.solved = 0; M.fails = 0; M.myDone = false; M.peerDone = false; M.peerS = 0; M.peerF = 0;
+    M.state = "waiting"; M.playing = false; mCur = "";
+    $("mCode").textContent = code;
+    showView("match");
+    mRender(); mBar();
+    MQ.open("kalima/v1/" + code, mHandle, function(st){
+      if (st === "dead") $("mStatus").textContent = "السيرفر مش راضي يستجيب، جرب تاني بعد شوية";
+      else if (st === "online"){ mSend({ t: "hi", n: M.name }); mBar(); }
+      else mBar();
+    });
+  }
+
+  function mHandle(msg){
+    if (!msg || msg.id === M.id) return;
+    if (msg.t === "hi"){
+      M.peer = msg.n || "صاحبك";
+      if (!M.replied){ M.replied = true; mSend({ t: "hi", n: M.name }); }
+      mBar();
+    } else if (msg.t === "go"){
+      if (M.state === "waiting") mStartPlay();
+    } else if (msg.t === "p"){
+      M.peerS = msg.s || 0; M.peerF = msg.f || 0;
+      mBar();
+    } else if (msg.t === "fin"){
+      M.peerDone = true; M.peerS = msg.s || 0; M.peerF = msg.f || 0; M.peerMs = msg.ms || 0;
+      mBar(); mCheckEnd();
+    } else if (msg.t === "again"){
+      if (typeof msg.r === "number" && msg.r > M.round){ mResetRound(msg.r); }
+    } else if (msg.t === "bye"){
+      M.peer = null;
+      if (M.state === "playing"){ M.state = "over"; mBar(); mEnd("bye"); }
+      else mBar();
+    }
+  }
+
+  function mStartPlay(){
+    M.state = "playing"; M.idx = 0; M.guesses = []; M.solved = 0; M.fails = 0;
+    M.myDone = false; M.ended = false; mCur = ""; mBusy = true; M.playing = false;
+    mRender(); mBar();
+    mSend({ t: "p", s: 0, f: 0, i: 0 });
+    setTimeout(function(){
+      M.playing = true; M.startTs = Date.now(); mBusy = false;
+      mRender(); mBar();
+    }, 1600);
+  }
+
+  function mOnKey(k){
+    if (M.state !== "playing"){ return; }
+    if (!M.playing){ return; }
+    if (mBusy) return;
+    if (k === "ENTER"){ mSubmit(); return; }
+    if (k === "BACK"){ if (mCur.length){ mCur = mCur.slice(0, -1); mRender(); } return; }
+    if (mCur.length >= WORD_LEN) return;
+    mCur += k;
+    mRender();
+  }
+
+  function mSubmit(){
+    if (mCur.length < WORD_LEN){ toast("الكلمة " + ar(WORD_LEN) + " حروف"); return; }
+    if (M.guesses.some(function(g){ return g.w === mCur; })){ toast("جربت الكلمة دي قبل كده"); return; }
+    var word = mWord();
+    var res = evaluate(mCur, word.k);
+    M.guesses.push({ w: mCur, res: res });
+    var solvedNow = (mCur === word.k);
+    mCur = "";
+    mBusy = true;
+    mRender();
+    setTimeout(function(){
+      mBusy = false;
+      if (solvedNow){
+        M.solved++;
+        mBar();
+        mSend({ t: "p", s: M.solved, f: M.fails, i: M.idx });
+        if (M.solved >= 3){ mMyFinish(); return; }
+        mNextWord();
+      } else if (M.guesses.length >= MAX_TRIES){
+        M.fails++;
+        mBar();
+        mSend({ t: "p", s: M.solved, f: M.fails, i: M.idx });
+        mNextWord();
+      } else {
+        mRender();
+      }
+    }, 520);
+  }
+
+  function mNextWord(){
+    if (M.idx >= 2){ mMyFinish(); return; }
+    M.idx++; M.guesses = []; mCur = "";
+    toast("كلمة " + ar(M.idx + 1));
+    mRender(); mBar();
+  }
+
+  function mMyFinish(){
+    if (M.myDone) return;
+    M.myDone = true;
+    M.myMs = M.startTs ? (Date.now() - M.startTs) : 0;
+    mSend({ t: "fin", s: M.solved, f: M.fails, ms: M.myMs });
+    mBar();
+    if (mCheckEnd()) return;
+    M.state = "over";
+    $("mStatus").textContent = "خلصت التلات كلمات، مستني صاحبك يخلص";
+    $("mMain").hidden = true;
+  }
+
+  function mCheckEnd(){
+    if (M.ended) return true;
+    if (M.solved >= 3){ mEnd("win"); return true; }
+    if (M.peerS >= 3){ mEnd("lose"); return true; }
+    if (M.myDone && M.peerDone){
+      if (M.solved > M.peerS){ mEnd("win"); return true; }
+      if (M.peerS > M.solved){ mEnd("lose"); return true; }
+      if (M.myMs && M.peerMs && M.myMs !== M.peerMs){ mEnd(M.myMs < M.peerMs ? "win" : "lose"); return true; }
+      mEnd("draw"); return true;
+    }
+    return false;
+  }
+
+  function mEnd(kind){
+    if (M.ended) return;
+    M.ended = true;
+    M.state = "over"; M.playing = false;
+    mBar();
+    var t = kind === "win" ? "كسبت! 🎉" : (kind === "lose" ? "خسرت المرة دي" : (kind === "bye" ? "صاحبك خرج من التحدي" : "تعادل"));
+    $("meTitle").textContent = t;
+    $("meScoreBox").innerHTML = "أنت <b>" + ar(M.solved) + "</b> · هو <b>" + ar(M.peerS) + "</b>";
+    try { $("dlgMatchEnd").showModal(); } catch (e) {}
+    mRender();
+  }
+
+  function mShareText(){
+    var kind = $("meTitle").textContent;
+    return "كلمة تحدي: " + kind + " (" + ar(M.solved) + "-" + ar(M.peerS) + ")\nالعب معايا: " + SITE + "?r=" + M.code;
+  }
+
+  function mLeave(){
+    if (M.on){ mSend({ t: "bye" }); }
+    MQ.close();
+    M.on = false; M.state = "idle"; M.peer = null; M.ended = false;
+    showView("daily");
+    renderBoard();
+    statsHtml();
+  }
+
+  /* أزرار التحدي */
+  $("btnChallenge").addEventListener("click", function(){
+    try { $("chName").value = localStorage.getItem("kalima.name") || ""; } catch (e) {}
+    $("dlgChallenge").showModal();
+  });
+  $("chCreate").addEventListener("click", function(){
+    M.name = ($("chName").value || "").trim().slice(0, 12) || "لاعب";
+    try { localStorage.setItem("kalima.name", M.name); } catch (e) {}
+    $("dlgChallenge").close();
+    mBeginRoom(randCode(), true);
+  });
+  $("chJoin").addEventListener("click", function(){
+    var code = ($("chCode").value || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+    if (code.length < 4){ toast("اكتب الكود صح"); return; }
+    M.name = ($("chName").value || "").trim().slice(0, 12) || "لاعب";
+    try { localStorage.setItem("kalima.name", M.name); } catch (e) {}
+    $("dlgChallenge").close();
+    mBeginRoom(code, false);
+  });
+  $("mMain").addEventListener("click", function(){
+    if (M.state === "waiting"){
+      if (!M.peer){ toast("مستنيين صاحبك يدخل الأول"); return; }
+      mSend({ t: "go" });
+      mStartPlay();
+    } else if (M.state === "over"){
+      var nr = M.round + 1;
+      mSend({ t: "again", r: nr });
+      mResetRound(nr);
+    }
+  });
+  $("mLeave").addEventListener("click", function(){ mLeave(); });
+  $("mCopy").addEventListener("click", function(){
+    copyText(SITE + "?r=" + M.code, function(){ toast("اللينك اتنسخ، ابعته لصاحبك"); });
+  });
+  $("meShare").addEventListener("click", function(){
+    window.open("https://wa.me/?text=" + encodeURIComponent(mShareText()), "_blank");
+  });
+  $("meClose").addEventListener("click", function(){ try { $("dlgMatchEnd").close(); } catch (e) {} });
+  $("meAgain").addEventListener("click", function(){
+    try { $("dlgMatchEnd").close(); } catch (e) {}
+    var nr = M.round + 1;
+    mSend({ t: "again", r: nr });
+    mResetRound(nr);
+  });
+
+  // لينك تحدي جاهز
+  (function(){
+    var m = /[?&]r=([A-Za-z0-9]{4,8})/.exec(location.search || "");
+    if (m){
+      setTimeout(function(){
+        try { $("chName").value = localStorage.getItem("kalima.name") || ""; } catch (e) {}
+        $("chCode").value = m[1].toUpperCase();
+        try { $("dlgChallenge").showModal(); } catch (e) {}
+      }, 400);
+    }
+  })();
+
+})();
+</script>
+</body>
+</html>
