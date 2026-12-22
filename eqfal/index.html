@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>شيت إقفال الشهر — مجاني من درس محاسبة مع الباز</title>
+<meta name="description" content="شيت إكسل مجاني بيقفل دفاتر شركتك في 12 خطوة: خطوات الإقفال، قيود التسوية، وميزان مراجعة بيقفل لوحده.">
+<style>
+  :root{
+    --purple:#5B2C8D;
+    --purple-dark:#431f6b;
+    --lav:#F3EEF9;
+    --ink:#1d1b22;
+    --grey:#6B6B6B;
+    --line:#E3DBEE;
+    --green:#1E6B1E;
+    --green-bg:#E3F5E1;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family:"Segoe UI",Tahoma,"Noto Sans Arabic",Arial,sans-serif;
+    color:var(--ink);
+    background:#FBFAFD;
+    line-height:1.75;
+    font-size:17px;
+  }
+  a{color:var(--purple)}
+  .wrap{max-width:860px;margin:0 auto;padding:0 18px}
+  header{
+    background:linear-gradient(135deg,var(--purple) 0%,var(--purple-dark) 100%);
+    color:#fff;
+    padding:38px 0 34px;
+  }
+  header .wrap{text-align:center}
+  .badge{
+    display:inline-block;
+    background:rgba(255,255,255,.16);
+    border:1px solid rgba(255,255,255,.35);
+    color:#fff;
+    font-size:14px;
+    padding:4px 14px;
+    border-radius:999px;
+    margin-bottom:14px;
+  }
+  h1{font-size:34px;margin:0 0 10px;line-height:1.35}
+  .lead{margin:0 auto;max-width:620px;color:#EDE6F7;font-size:18px}
+  section{padding:34px 0}
+  h2{font-size:24px;margin:0 0 18px;color:var(--purple)}
+  .cards{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .card{
+    background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 18px 16px;
+  }
+  .card h3{margin:0 0 6px;font-size:18px}
+  .card p{margin:0;color:var(--grey);font-size:15.5px}
+  .num{
+    display:inline-block;width:26px;height:26px;line-height:26px;text-align:center;
+    background:var(--lav);color:var(--purple);border-radius:8px;font-weight:700;font-size:14px;margin-bottom:8px;
+  }
+  .preview{
+    background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;
+  }
+  .preview table{width:100%;border-collapse:collapse;font-size:15px}
+  .preview th{background:var(--purple);color:#fff;font-weight:600;padding:9px 10px;text-align:center}
+  .preview td{padding:9px 10px;border-top:1px solid var(--line);text-align:center}
+  .preview td:first-child{text-align:right}
+  .preview tr.total td{background:var(--purple);color:#fff;font-weight:700}
+  .preview tr.ok td{background:var(--green-bg);color:var(--green);font-weight:700}
+  .preview .cap{padding:10px 12px;font-size:13.5px;color:var(--grey);border-top:1px solid var(--line)}
+  ol.steps{padding:0;margin:0;list-style:none;counter-reset:s}
+  ol.steps li{
+    background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:10px;
+    display:flex;gap:12px;align-items:flex-start;
+  }
+  ol.steps li span.n{
+    flex:0 0 28px;height:28px;line-height:28px;text-align:center;border-radius:50%;
+    background:var(--purple);color:#fff;font-weight:700;font-size:14px;
+  }
+  .formbox{
+    background:#fff;border:1px solid var(--line);border-radius:16px;padding:8px;
+  }
+  iframe{width:100%;border:0;display:block;height:760px}
+  .note{
+    background:var(--lav);border-radius:12px;padding:14px 16px;font-size:15.5px;color:#3d3550;
+  }
+  footer{
+    border-top:1px solid var(--line);margin-top:26px;padding:24px 0 40px;color:var(--grey);font-size:15px;text-align:center;
+  }
+  @media (max-width:640px){
+    h1{font-size:26px}
+    .cards{grid-template-columns:1fr}
+    iframe{height:820px}
+    body{font-size:16px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="badge">مجاني بالكامل</div>
+    <h1>شيت إقفال الشهر</h1>
+    <p class="lead">ملف إكسل بيقفل دفاتر شركة صغيرة في 12 خطوة: قايمة متابعة، 5 قيود تسوية جاهزة، وميزان مراجعة بيقفل لوحده وبيقولك الشهر خلص ولا لسه.</p>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <h2>اللي جوه الملف</h2>
+    <div class="cards">
+      <div class="card">
+        <div class="num">1</div>
+        <h3>خطوات الإقفال</h3>
+        <p>12 خطوة بيتشيك عليها كل شهر، والشيت بيحسب فاضل كام خطوة وحالة الشهر.</p>
+      </div>
+      <div class="card">
+        <div class="num">2</div>
+        <h3>قيود التسوية</h3>
+        <p>5 قيود جاهزة: مصروف مستحق، مدفوع مقدم، إهلاك، فرق جرد، ومخصص ديون. بتغيّر الأرقام بس.</p>
+      </div>
+      <div class="card">
+        <div class="num">3</div>
+        <h3>ميزان المراجعة</h3>
+        <p>بتنسحب القيود لوحدها، وخانة «الفرق» لازم تطلع صفر وبتتحول أخضر لما الميزان يقفل.</p>
+      </div>
+      <div class="card">
+        <div class="num">4</div>
+        <h3>دليل سريع</h3>
+        <p>صفحة واحدة: كل خطوة امتى تتعمل، وامتى الشهر يعتبر مقفول فعلًا.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <h2>شكل ميزان المراجعة</h2>
+    <div class="preview">
+      <table>
+        <tr><th>الحساب</th><th>رصيد افتتاحي</th><th>تسوية</th><th>الرصيد النهائي</th></tr>
+        <tr><td>البنك</td><td>120,000</td><td>0</td><td>120,000</td></tr>
+        <tr><td>العملاء</td><td>80,000</td><td>3,000</td><td>77,000</td></tr>
+        <tr><td>المخزون</td><td>100,000</td><td>4,000</td><td>104,000</td></tr>
+        <tr><td>مصروف كهرباء</td><td>0</td><td>2,500</td><td>2,500</td></tr>
+        <tr class="total"><td>الإجمالي</td><td>647,000</td><td>12,000</td><td>0</td></tr>
+        <tr class="ok"><td colspan="4">الفرق صفر: ميزان مقفول، الشهر جاهز للتقارير</td></tr>
+      </table>
+      <div class="cap">أرقام مثال صغيرة جوه الملف. بتغيّرها بأرقامك، والمعادلات بتتظبط لوحدها. شغال على إكسل وجوجل شيتس.</div>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <h2>إزاي تاخده</h2>
+    <ol class="steps">
+      <li><span class="n">1</span><div>اكتب إيميلك في الفورم اللي تحت.</div></li>
+      <li><span class="n">2</span><div>لينك التحميل بيظهر في آخر الصفحة على طول، من غير ما تستنى إيميل.</div></li>
+      <li><span class="n">3</span><div>افتح الملف في إكسل أو ارفعه على جوجل شيتس، وابدأ من شيت «خطوات الإقفال».</div></li>
+    </ol>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <h2>اكتب إيميلك وحمّل الشيت</h2>
+    <div class="formbox">
+      <iframe src="https://docs.google.com/forms/d/e/1FAIpQLSfl_gtT-M3lLyx7AJ7kPKERqxAQWxlSU6r5Jr8ZUOUxb7DY6A/viewform?embedded=true" title="فورم تحميل شيت إقفال الشهر" loading="lazy">جارٍ التحميل…</iframe>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <div class="note">
+      باقي شيتات القناة مفتوحة من غير تسجيل ولا إيميل. تقدر تلاقيها كلها في
+      <a href="https://mouhmmed-elbaz.github.io/tools/sheets/">صفحة «كل شيتات الباز»</a>.
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    من قناة «درس محاسبة مع الباز» — شيتات وفيديوهات إكسل للمحاسبين.
+  </div>
+</footer>
+
+</body>
+</html>
