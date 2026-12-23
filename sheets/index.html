@@ -65,7 +65,7 @@
 
   document.getElementById('updated').textContent = d.lastUpdated;
   document.getElementById('channel').href = d.channelUrl;
-  document.getElementById('sub').textContent = d.sheets.length + ' شيتات و' +
+  document.getElementById('sub').textContent = (d.sheets.length + 1) + ' شيتات و' +
     (d.videoCount || (d.longVideos.length + d.shorts.length)) + ' فيديو — شيتات قناة درس محاسبة مع الباز وكل فيديوهاتها';
 
   var sheetsBox = document.getElementById('sheets');
@@ -134,7 +134,7 @@
 
   document.getElementById('updated').textContent = d.lastUpdated;
   document.getElementById('channel').href = d.channelUrl;
-  document.getElementById('sub').textContent = d.sheets.length + ' شيتات و' +
+  document.getElementById('sub').textContent = (d.sheets.length + 1) + ' شيتات و' +
     (d.videoCount || (d.longVideos.length + d.shorts.length)) + ' فيديو — شيتات قناة درس محاسبة مع الباز وكل فيديوهاتها';
 
   var sheetsBox = document.getElementById('sheets');
