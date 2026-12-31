@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>منشئ قصص</title>
+<style>
+body{font-family:Tahoma,Arial,sans-serif;margin:0;background:#f3f5f9;color:#222}
+header{background:#6a1b9a;color:#fff;padding:14px;text-align:center}
+header h2{margin:0;font-size:20px}header small{display:block;margin-top:4px;font-size:12px;opacity:.9}
+nav{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:8px;background:#fff;border-bottom:1px solid #ddd}
+nav button{padding:8px 12px;border:1px solid #6a1b9a;background:#fff;color:#6a1b9a;border-radius:6px;cursor:pointer;font-size:14px}
+nav button.on{background:#6a1b9a;color:#fff}
+main{max-width:900px;margin:12px auto;padding:0 10px 40px}
+section{display:none;background:#fff;padding:14px;border-radius:10px;box-shadow:0 1px 4px #0002}
+section.on{display:block}
+h3{font-size:16px;margin:14px 0 6px;color:#6a1b9a}
+label{display:block;font-size:13px;color:#555;margin:6px 0 2px}
+input,select,textarea{padding:8px;font-size:15px;box-sizing:border-box;max-width:100%;border:1px solid #bbb;border-radius:6px;font-family:inherit;background:#fff;width:100%}
+textarea{min-height:110px;line-height:1.8;resize:vertical}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}
+@media(max-width:560px){.grid{grid-template-columns:1fr}}
+button.a{padding:9px 16px;background:#6a1b9a;color:#fff;border:0;border-radius:8px;cursor:pointer;font-size:15px;margin:4px 2px}
+button.g{background:#fff;color:#6a1b9a;border:1px solid #6a1b9a}
+button.s{padding:5px 10px;font-size:13px}
+button.d{background:#b71c1c}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}
+.chap{border:1px solid #e1d5ea;border-right:5px solid #6a1b9a;border-radius:10px;padding:10px;margin:12px 0;background:#fdfbff}
+.chap h4{margin:0 0 4px;font-size:15px;color:#6a1b9a}
+.chap .role{font-size:12px;color:#666;margin-bottom:6px}
+.chap .hints{font-size:13px;color:#444;background:#f3e9f8;border-radius:8px;padding:8px;margin:6px 0;line-height:1.8}
+.chap .hints b{color:#6a1b9a}
+.wc{font-size:12px;color:#666;text-align:left;margin-top:2px}
+.wc.ok{color:#2e7d32;font-weight:bold}
+.preview{background:#fff;border:1px dashed #b39ddb;border-radius:10px;padding:12px;white-space:pre-wrap;line-height:2;font-size:15px}
+.draft{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:#f7f3fa;border-radius:8px;padding:8px;margin:8px 0;border-right:5px solid #6a1b9a}
+.draft .info{flex:1 1 180px;font-size:14px}
+.mut{font-size:12px;color:#666}
+.empty{text-align:center;color:#888;padding:20px;font-size:14px}
+ul.help{font-size:14px;line-height:1.9;padding-right:18px}
+.toast{position:fixed;bottom:16px;right:16px;background:#263238;color:#fff;padding:10px 16px;border-radius:8px;font-size:14px;opacity:0;transition:.3s;pointer-events:none;z-index:9}
+.toast.on{opacity:1}
+</style><script data-goatcounter="https://elbaz.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head><body>
+<header><h2>منشئ قصص</h2><small>هيكل قصة جاهز (بداية / صراع / تحول / نهاية) لكل نوع، وتصدير نص</small></header>
+<nav id="nav"></nav>
+<main>
+<section id="s_build" class="on">
+<div class="grid">
+<div><label>نوع القصة</label><select id="kind"></select></div>
+<div><label>عنوان القصة</label><input id="title" placeholder="مثال: النملة اللي جمعت في الصيف"></div>
+<div><label>البطل</label><input id="hero" placeholder="اسم البطل أو وصفه"></div>
+<div><label>المكان</label><input id="place" placeholder="فين بتحصل القصة"></div>
+<div><label>الجمهور / العمر</label><input id="aud" placeholder="مثال: أطفال ٤–٧ سنين"></div>
+<div><label>الرسالة أو العبرة</label><input id="moral" placeholder="قيمة واحدة بس: الصدق، التعاون..."></div>
+</div>
+<div id="chaps"></div>
+<div class="row"><button class="a" id="save">حفظ مسودة</button><button class="a g" id="preview">معاينة القصة</button><button class="a g" id="xTxt">تصدير نص</button><button class="a g" id="copyAll">نسخ النص</button><button class="a g" id="clear">قصة جديدة</button></div>
+<h3>المعاينة</h3>
+<div class="preview" id="prev">لسه مفيش نص — اكتب في الفصول وهتظهر هنا</div>
+</section>
+<section id="s_drafts">
+<h3>المسودات المحفوظة</h3>
+<div id="draftOut"></div>
+<div class="row"><button class="a d" id="wipe">مسح كل المسودات</button></div>
+</section>
+<section id="s_about">
+<h3>الأداة دي بتشتغل إزاي</h3>
+<ul class="help">
+<li>اختار نوع القصة، فبيجيلك الهيكل المناسب: أربع فصول بأسماء مختلفة لكل نوع (تشويق / أطفال / قصة نجاح / حكاية قبل النوم).</li>
+<li>كل فصل فيه دوره في القصة، وأسئلة إرشادية تساعدك تكتب، وعدد كلمات مستهدف — بتشوفه بيتحسب وانت بتكتب.</li>
+<li>«معاينة القصة» بتجمّع الفصول في نص واحد، و«تصدير نص» بينزّل ملف .txt تقدر تنشره أو تحوّله لسكربت فيديو.</li>
+<li>المسودات بتتحفظ في متصفحك بس (localStorage) — مفيش حاجة بتترفع لأي سيرفر.</li>
+</ul>
+</section>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+var CK="story_cur_v1",DK="story_drafts_v1";
+var KINDS={
+ suspense:{name:"تشويق",len:"الفصل ١٠٠–١٨٠ كلمة",chaps:[
+  {k:"b",name:"البداية",role:"مشهد عادي + تفصيلة غلط",min:70,max:130,hints:["ابدأ بمشهد عادي جداً، وحط فيه حاجة واحدة مش طبيعية.","متحكي كل حاجة — سيب سؤال معلّق في ذهن القارئ.","عرّفنا بالبطل في سطرين: عايز إيه وخايف من إيه."]},
+  {k:"c",name:"الصراع",role:"الموضوع بيكبر",min:80,max:150,hints:["خلّي البطل يحاول ويكتشف حاجة تخلي الموضوع أكبر.","زوّد التوتر: وقت أقل، خطر أكبر، أو معلومة ناقصة.","خلّي حد تاني يشك في رواية البطل."]},
+  {k:"t",name:"التحول",role:"الكشف اللي بيغيّر كل حاجة",min:80,max:150,hints:["اكشف الحقيقة اللي بتغيّر فهمنا لكل اللي فات.","اربط الكشف بتفصيلة صغيرة ذكرتها في البداية.","البطل لازم يختار: يواجه أو يهرب."]},
+  {k:"e",name:"النهاية",role:"إقفال + سؤال باقي",min:50,max:100,hints:["اقفل السؤال اللي فتحته في البداية.","سيب سطر أخير يخلّي القارئ يعيد التفكير.","متحلّش كل حاجة — سؤال مفتوح واحد بيثبت القصة في الدماغ."]}]},
+ kids:{name:"أطفال",len:"الفصل ٦٠–١٠٠ كلمة",chaps:[
+  {k:"b",name:"البداية",role:"البطل والهدف",min:50,max:90,hints:["اسم بسيط للبطل + حاجة بيحبها.","المكان واضح ومألوف للطفل.","هدف صغير ومفهوم: عايز يوصّل حاجة، يلعب، أو يساعد."]},
+  {k:"c",name:"الصراع",role:"مشكلة واحدة بسيطة",min:50,max:90,hints:["مشكلة واحدة بس، بسيطة وواقعية.","خلّي الطفل يحس بيها: إيه اللي هيخسره لو معرفش يحل؟","متحطش أكتر من شخصيتين في المشهد."]},
+  {k:"t",name:"التحول",role:"المحاولة والمساعدة",min:50,max:90,hints:["البطل يحاول لوحده ويفشل مرة.","تجيله مساعدة من صاحب أو كبير — التعاون.","يتعلم حاجة صغيرة يقدر يقولها بصوته."]},
+  {k:"e",name:"النهاية",role:"الحل والعبرة",min:40,max:80,hints:["الحل يكون من فعل البطل مش من حد تاني.","قول العبرة على لسان البطل في سطر واحد.","اختم بمشهد حلو أو ضحكة صغيرة."]}]},
+ success:{name:"قصة نجاح",len:"الفصل ٩٠–١٥٠ كلمة",chaps:[
+  {k:"b",name:"نقطة الصفر",role:"أصعب لحظة",min:70,max:120,hints:["ابدأ بأصعب لحظة، مش بأول نجاح.","رقم أو تفصيلة واقعية بتخلي القصة مصدّقة.","إيه اللي كان حاسس بيه ساعتها؟"]},
+  {k:"c",name:"العقبة",role:"اللي كان بيوقفه",min:80,max:140,hints:["العقبة الحقيقية: فلوس، وقت، خوف، أو رفض.","محاولة فشلت — وإيه اللي اتعلمه منها.","لحظة كان قريب يستسلم."]},
+  {k:"t",name:"التحول",role:"القرار اللي غيّر المسار",min:70,max:120,hints:["القرار المحدد اللي غيّر المسار — حاجة واحدة.","إيه اللي تخلى عنه عشان يكمل؟","أول نتيجة صغيرة أكدتله إنه على الطريق."]},
+  {k:"e",name:"النتيجة",role:"النهاية والعبرة",min:60,max:110,hints:["النتيجة بأرقام أو تفاصيل.","العبرة قابلة للتطبيق عند المشاهد.","اختم بسؤال أو خطوة صغيرة للجمهور."]}]},
+ sleep:{name:"حكاية قبل النوم",len:"الفصل ٥٠–٩٠ كلمة",chaps:[
+  {k:"b",name:"البداية الهادية",role:"مكان مريح وشخصية لطيفة",min:40,max:70,hints:["صوت هادي ومكان مريح.","شخصية حيوان أو طفل بيحب حاجة بسيطة.","إيقاع بطيء ومتكرر بيريّح."]},
+  {k:"c",name:"المشكلة الصغيرة",role:"قلق بسيط من غير خطر",min:40,max:70,hints:["مشكلة صغيرة جداً مش مخيفة.","مفيش خطر حقيقي — بس قلق بسيط.","حل بسيط قريب."]},
+  {k:"t",name:"المساعدة",role:"صاحب بيساعد",min:40,max:70,hints:["صاحب بيساعد بفكرة حلوة.","جملة متكررة الطفل يقدر يقولها معاك.","كل حاجة تبدأ ترجع طبيعية."]},
+  {k:"e",name:"النهاية الحلوة",role:"سكون وعبرة لطيفة",min:40,max:70,hints:["كل حاجة ترجع أحسن من الأول.","العبرة في سطر واحد لطيف.","جملة نهاية هادية تساعد على النوم."]}]}
+};
+var S={kind:"suspense",title:"",hero:"",place:"",aud:"",moral:"",ch:{b:"",c:"",t:"",e:""}};
+
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function toast(m){var t=$("toast");t.textContent=m;t.classList.add("on");setTimeout(function(){t.classList.remove("on")},1800)}
+function words(s){s=String(s||"").trim();return s?s.split(/\s+/).length:0}
+function saveCur(){localStorage.setItem(CK,JSON.stringify(S))}
+function loadCur(){try{var o=JSON.parse(localStorage.getItem(CK));if(o&&o.ch)S=o}catch(e){}}
+function drafts(){try{return JSON.parse(localStorage.getItem(DK))||[]}catch(e){return[]}}
+function saveDrafts(a){localStorage.setItem(DK,JSON.stringify(a))}
+
+function kindSel(){
+ $("kind").innerHTML=Object.keys(KINDS).map(function(k){return'<option value="'+k+'"'+(k===S.kind?" selected":"")+'>'+KINDS[k].name+'</option>'}).join("");
+}
+function renderChaps(){
+ var kd=KINDS[S.kind];
+ $("chaps").innerHTML='<h3>فصول القصة — '+kd.name+' · '+kd.len+'</h3>'+kd.chaps.map(function(c){
+  var v=S.ch[c.k]||"";
+  return '<div class="chap"><h4>'+esc(c.name)+'</h4><div class="role">'+esc(c.role)+'</div>'
+  +'<div class="hints"><b>اسأل نفسك:</b><br>'+c.hints.map(function(h){return "• "+esc(h)}).join("<br>")+'</div>'
+  +'<textarea data-k="'+c.k+'" placeholder="اكتب '+esc(c.name)+' هنا...">'+esc(v)+'</textarea>'
+  +'<div class="wc" id="wc_'+c.k+'">٠ كلمة · المستهدف '+c.min+'–'+c.max+'</div></div>';
+ }).join("");
+ updateCounts();renderPreview();
+}
+function updateCounts(){
+ var kd=KINDS[S.kind],tot=0;
+ kd.chaps.forEach(function(c){
+  var n=words(S.ch[c.k]);tot+=n;
+  var el=$("wc_"+c.k);if(!el)return;
+  el.textContent=ar(n)+" كلمة · المستهدف "+ar(c.min)+"–"+ar(c.max);
+  el.className="wc"+((n>=c.min&&n<=c.max)?" ok":"");
+ });
+ return tot;
+}
+function ar(n){return String(n).replace(/[0-9]/g,function(d){return "٠١٢٣٤٥٦٧٨٩"[d]})}
+function storyText(){
+ var kd=KINDS[S.kind],out="";
+ if(S.title)out+=S.title+"\n"+Array(28).join("=")+"\n\n";
+ if(S.hero||S.place||S.aud){
+  out+="";
+  if(S.hero)out+="البطل: "+S.hero+"\n";
+  if(S.place)out+="المكان: "+S.place+"\n";
+  if(S.aud)out+="الجمهور: "+S.aud+"\n";
+  out+="\n";
+ }
+ kd.chaps.forEach(function(c){
+  var v=(S.ch[c.k]||"").trim();
+  if(v)out+="["+c.name+"]\n"+v+"\n\n";
+ });
+ if(S.moral)out+="العبرة: "+S.moral+"\n";
+ return out.trim();
+}
+function renderPreview(){
+ var t=storyText();
+ $("prev").textContent=t||"لسه مفيش نص — اكتب في الفصول وهتظهر هنا";
+}
+
+function collectFields(){
+ S.title=$("title").value;S.hero=$("hero").value;S.place=$("place").value;
+ S.aud=$("aud").value;S.moral=$("moral").value;
+}
+function fillFields(){
+ $("title").value=S.title||"";$("hero").value=S.hero||"";
+ $("place").value=S.place||"";$("aud").value=S.aud||"";$("moral").value=S.moral||"";
+}
+function dl(text,name,mime){
+ var blob=new Blob([text],{type:mime}),url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download=name;document.body.appendChild(a);a.click();
+ setTimeout(function(){URL.revokeObjectURL(url);document.body.removeChild(a)},600);
+ toast("اتنزّل: "+name);
+}
+function copy(txt){
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){toast("اتنسخ ✓")},fb);}
+ else fb();
+ function fb(){var ta=document.createElement("textarea");ta.value=txt;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast("اتنسخ ✓")}catch(e){toast("مش قادر ينسخ")}document.body.removeChild(ta)}
+}
+function renderDrafts(){
+ var a=drafts();
+ if(!a.length){$("draftOut").innerHTML='<div class="empty">مفيش مسودات محفوظة لسه</div>';return}
+ $("draftOut").innerHTML=a.map(function(d,i){
+  return'<div class="draft"><div class="info"><b>'+esc(d.title||"قصة بدون عنوان")+'</b><div class="mut">'+esc(KINDS[d.kind]?KINDS[d.kind].name:d.kind)+' · '+esc(d.saved||"")+' · '+ar(words(Object.keys(d.ch||{}).map(function(k){return d.ch[k]}).join(" ")))+' كلمة</div></div>'
+  +'<button class="a s" data-open="'+i+'">فتح</button><button class="a g s" data-del="'+i+'">حذف</button></div>';
+ }).join("");
+}
+
+var tabs=[["build","القصة"],["drafts","المسودات"],["about","الأداة"]];
+$("nav").innerHTML=tabs.map(function(t){return'<button data-t="'+t[0]+'">'+t[1]+'</button>'}).join("");
+function show(t){
+ tabs.forEach(function(x){$("s_"+x[0]).classList.toggle("on",x[0]===t)});
+ [].forEach.call($("nav").children,function(b){b.classList.toggle("on",b.dataset.t===t)});
+ if(t==="drafts")renderDrafts();
+}
+$("nav").onclick=function(e){if(e.target.dataset.t)show(e.target.dataset.t)};
+
+$("kind").onchange=function(){collectFields();S.kind=$("kind").value;saveCur();renderChaps()};
+["title","hero","place","aud","moral"].forEach(function(id){
+ $(id).addEventListener("input",function(){collectFields();saveCur();renderPreview()});
+});
+$("chaps").addEventListener("input",function(e){
+ var k=e.target.dataset.k;if(!k)return;
+ S.ch[k]=e.target.value;saveCur();updateCounts();renderPreview();
+});
+$("preview").onclick=function(){renderPreview();toast("المعاينة اتحدّثت")};
+$("xTxt").onclick=function(){
+ var t=storyText();if(!t){toast("اكتب حاجة الأول");return}
+ dl(t,(S.title||"قصة")+".txt","text/plain;charset=utf-8");
+};
+$("copyAll").onclick=function(){var t=storyText();if(!t){toast("اكتب حاجة الأول");return}copy(t)};
+$("save").onclick=function(){
+ collectFields();
+ if(!storyText()){toast("اكتب حاجة الأول");return}
+ var a=drafts();
+ var d={title:S.title,kind:S.kind,hero:S.hero,place:S.place,aud:S.aud,moral:S.moral,ch:JSON.parse(JSON.stringify(S.ch)),saved:new Date().toLocaleDateString("ar-EG")};
+ a.unshift(d);saveDrafts(a);toast("اتحفظت المسودة ✓");
+};
+$("clear").onclick=function(){
+ if(!confirm("تبدأ قصة جديدة؟ الكلام الحالي هيتشال (لو محتاجه احفظه مسودة الأول)."))return;
+ S={kind:S.kind,title:"",hero:"",place:"",aud:"",moral:"",ch:{b:"",c:"",t:"",e:""}};
+ saveCur();fillFields();renderChaps();toast("قصة جديدة");
+};
+$("draftOut").addEventListener("click",function(e){
+ var b=e.target.closest?e.target.closest("button"):null;if(!b)return;
+ var a=drafts();
+ if(b.dataset.open!=null){
+  var d=a[+b.dataset.open];if(!d)return;
+  S={kind:d.kind,title:d.title||"",hero:d.hero||"",place:d.place||"",aud:d.aud||"",moral:d.moral||"",ch:d.ch||{b:"",c:"",t:"",e:""}};
+  saveCur();kindSel();fillFields();renderChaps();show("build");toast("اتفتحت المسودة");
+ }
+ if(b.dataset.del!=null){a.splice(+b.dataset.del,1);saveDrafts(a);renderDrafts();toast("اتمسحت")}
+});
+$("wipe").onclick=function(){if(confirm("تمسح كل المسودات؟")){saveDrafts([]);renderDrafts();toast("اتمسحت")}};
+
+loadCur();kindSel();fillFields();renderChaps();show("build");
+
+</script>
+</body></html>

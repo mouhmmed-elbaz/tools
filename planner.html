@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>مخطط محتوى شهري</title>
+<style>
+body{font-family:Tahoma,Arial,sans-serif;margin:0;background:#f3f5f9;color:#222}
+header{background:#283593;color:#fff;padding:14px;text-align:center}
+header h2{margin:0;font-size:20px}header small{display:block;margin-top:4px;font-size:12px;opacity:.9}
+nav{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:8px;background:#fff;border-bottom:1px solid #ddd}
+nav button{padding:8px 12px;border:1px solid #283593;background:#fff;color:#283593;border-radius:6px;cursor:pointer;font-size:14px}
+nav button.on{background:#283593;color:#fff}
+main{max-width:900px;margin:12px auto;padding:0 10px 40px}
+section{display:none;background:#fff;padding:14px;border-radius:10px;box-shadow:0 1px 4px #0002}
+section.on{display:block}
+h3{font-size:16px;margin:14px 0 6px;color:#283593}
+label{display:block;font-size:13px;color:#555;margin:6px 0 2px}
+input,select,textarea{padding:8px;font-size:15px;box-sizing:border-box;max-width:100%;border:1px solid #bbb;border-radius:6px;font-family:inherit;background:#fff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}
+@media(max-width:560px){.grid{grid-template-columns:1fr}}
+button.a{padding:9px 16px;background:#283593;color:#fff;border:0;border-radius:8px;cursor:pointer;font-size:15px;margin:4px 2px}
+button.g{background:#fff;color:#283593;border:1px solid #283593}
+button.s{padding:5px 10px;font-size:13px}
+button.d{background:#b71c1c}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}
+.days{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.days label{display:flex;align-items:center;gap:4px;background:#e8eaf6;border-radius:20px;padding:5px 10px;font-size:13px;color:#283593;margin:0;cursor:pointer}
+.days input{width:auto;padding:0}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.chips label{display:flex;align-items:center;gap:4px;background:#fff;border:1px solid #c5cae9;border-radius:20px;padding:5px 10px;font-size:13px;margin:0;cursor:pointer}
+.chips input{width:auto;padding:0}
+.item{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:#f7f8fd;border-right:5px solid #283593;border-radius:8px;padding:8px;margin:8px 0}
+.item .dt{min-width:92px;font-size:12px;color:#283593;font-weight:bold;line-height:1.5}
+.item input.t{flex:1 1 180px;min-width:120px}
+.item select{flex:0 1 130px}
+.item .del{background:#fff;color:#b71c1c;border:1px solid #e0b4b4;border-radius:6px;padding:5px 8px;font-size:12px;cursor:pointer}
+.wk{background:#e8eaf6;color:#283593;font-size:13px;font-weight:bold;padding:5px 8px;border-radius:6px;margin:14px 0 2px}
+.cards{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.card{flex:1 1 120px;background:#e8eaf6;border-radius:8px;padding:10px;text-align:center}
+.card b{display:block;font-size:22px;color:#283593}
+.mut{font-size:12px;color:#666}
+.bar{height:8px;background:#ddd;border-radius:4px;margin-top:6px;overflow:hidden}
+.bar i{display:block;height:8px;background:#283593}
+.empty{text-align:center;color:#888;padding:20px;font-size:14px}
+ul.help{font-size:14px;line-height:1.9;padding-right:18px}
+.toast{position:fixed;bottom:16px;right:16px;background:#263238;color:#fff;padding:10px 16px;border-radius:8px;font-size:14px;opacity:0;transition:.3s;pointer-events:none;z-index:9}
+.toast.on{opacity:1}
+</style><script data-goatcounter="https://elbaz.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head><body>
+<header><h2>مخطط محتوى شهري</h2><small>وزّع فيديوهات الشهر على الأيام، احفظ الخطة في متصفحك، وصدّرها CSV لإكسل</small></header>
+<nav id="nav"></nav>
+<main>
+<section id="s_plan" class="on">
+<div class="grid">
+<div><label>الشهر</label><input type="month" id="mon"></div>
+<div><label>عدد الفيديوهات في الأسبوع</label><select id="perwk"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select></div>
+</div>
+<label>أيام النشر (لو مكتبتش حاجة، هيختار أيام موزعة)</label>
+<div class="days" id="dayBox"></div>
+<label>أنواع المحتوى (التوزيع بيدور عليهم بالتساوي)</label>
+<div class="chips" id="typeBox"></div>
+<div class="row"><input id="newType" placeholder="أضف نوع جديد" style="flex:1 1 140px"><button class="a g s" id="addType">إضافة نوع</button></div>
+<div class="row"><button class="a" id="go">وزّع الشهر</button><button class="a g" id="addOne">+ فيديو في تاريخ</button></div>
+<div id="planOut"><div class="empty">اختار الشهر واضغط «وزّع الشهر»</div></div>
+</section>
+<section id="s_stats">
+<h3>إحصائيات الشهر</h3>
+<div id="statsOut"><div class="empty">مفيش خطة للشهر ده لسه</div></div>
+</section>
+<section id="s_io">
+<h3>تصدير ونسخ احتياطي</h3>
+<div class="row"><button class="a" id="xCsv">تصدير CSV (يفتح في إكسل بعربي سليم)</button><button class="a g" id="xTxt">تصدير نص</button></div>
+<div class="row"><button class="a g" id="xJson">نسخة احتياطية JSON (كل الشهور)</button><label style="margin:0">استرجاع: <input type="file" id="imp" accept=".json"></label></div>
+<h3>حذف</h3>
+<div class="row"><button class="a d" id="wipeMonth">مسح خطة الشهر ده</button><button class="a d" id="wipeAll">مسح كل الخطط</button></div>
+<ul class="help">
+<li>الخطة بتتحفظ في متصفحك (localStorage) لكل شهر لوحده — تفتح الشهر تلاقي خطتك زي ما هي.</li>
+<li>CSV بيتصدّر بـ UTF-8 BOM عشان يفتح بعربي سليم على إكسل من غير رموز غريبة.</li>
+<li>لو مسحت بيانات المتصفح هتضيع الخطط، فخُد نسخة JSON من وقت للتاني.</li>
+</ul>
+</section>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+var KEY="plan_v1",TKEY="plan_types_v1";
+var WD=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+var MON=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+var ST=["فكرة","مكتوب","مصوّر","منشور"];
+var DEF_TYPES=["شورتس","فيديو طويل","قصة/حكاية","تعليمي","ترويجي","رد على سؤال"];
+
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function toast(m){var t=$("toast");t.textContent=m;t.classList.add("on");setTimeout(function(){t.classList.remove("on")},1800)}
+function loadDB(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}}
+function saveDB(d){localStorage.setItem(KEY,JSON.stringify(d))}
+function types(){try{var t=JSON.parse(localStorage.getItem(TKEY));return t&&t.length?t:DEF_TYPES.slice()}catch(e){return DEF_TYPES.slice()}}
+function saveTypes(t){localStorage.setItem(TKEY,JSON.stringify(t))}
+function pad(n){return n<10?"0"+n:""+n}
+function iso(y,m,d){return y+"-"+pad(m)+"-"+pad(d)}
+function curMonth(){var v=$("mon").value;if(!v){var d=new Date();v=d.getFullYear()+"-"+pad(d.getMonth()+1);$("mon").value=v}return v}
+function parseMonth(v){var p=v.split("-");return{y:+p[0],m:+p[1]}}
+function items(){var m=curMonth(),db=loadDB();return db[m]||[]}
+function setItems(list){var m=curMonth(),db=loadDB();db[m]=list;saveDB(db)}
+
+function dayBox(){
+ $("dayBox").innerHTML=WD.map(function(w,i){return'<label><input type="checkbox" value="'+i+'"'+(i===1||i===3||i===5?" checked":"")+'>'+w+'</label>'}).join("");
+}
+function typeBox(){
+ var t=types();
+ $("typeBox").innerHTML=t.map(function(x,i){return'<label><input type="checkbox" value="'+esc(x)+'"'+(i<3?" checked":"")+'>'+esc(x)+'</label>'}).join("");
+}
+function chosen(sel,id){
+ var out=[];[].forEach.call($(id).querySelectorAll("input[type=checkbox]"),function(c){if(c.checked)out.push(sel==="n"?+c.value:c.value)});
+ return out;
+}
+
+function weeksOf(y,m){
+ var total=new Date(y,m,0).getDate(),groups=[],cur=[],i;
+ for(i=1;i<=total;i++){
+  var dt=new Date(y,m-1,i),w=dt.getDay();
+  if(w===0&&cur.length){groups.push(cur);cur=[]}
+  cur.push({d:i,w:w});
+ }
+ if(cur.length)groups.push(cur);
+ return groups;
+}
+function distribute(){
+ var mv=curMonth(),p=parseMonth(mv),per=+$("perwk").value;
+ var days=chosen("n","dayBox"),tp=chosen("s","typeBox");
+ if(!tp.length){toast("اختار نوع محتوى واحد على الأقل");return}
+ var groups=weeksOf(p.y,p.m),list=[],tcount={},wn=0;
+ groups.forEach(function(g){
+  wn++;
+  var avail=g.filter(function(x){return days.length?days.indexOf(x.w)>=0:true});
+  if(!avail.length)avail=g.slice();
+  var n=Math.min(per,avail.length),picked=[];
+  if(days.length){picked=avail.slice(0,n)}
+  else{
+   for(var i=0;i<n;i++){var idx=Math.floor(i*(avail.length)/n);picked.push(avail[idx])}
+  }
+  picked.forEach(function(x){
+   var ty=tp[list.length%tp.length];
+   tcount[ty]=(tcount[ty]||0)+1;
+   list.push({d:iso(p.y,p.m,x.d),t:ty+" "+tcount[ty],ty:ty,st:"فكرة"});
+  });
+ });
+ list.sort(function(a,b){return a.d<b.d?-1:1});
+ setItems(list);render();
+ toast("اتوزّع "+list.length+" فيديو على الشهر");
+}
+
+function render(){
+ var list=items(),mv=curMonth(),p=parseMonth(mv);
+ if(!list.length){
+  $("planOut").innerHTML='<div class="empty">مفيش خطة للشهر ده. اضغط «وزّع الشهر» أو ضيف فيديو بنفسك.</div>';
+  renderStats();return;
+ }
+ var groups=weeksOf(p.y,p.m),html="",wn=0;
+ groups.forEach(function(g){
+  var inWeek=list.filter(function(it){
+   var dd=+it.d.split("-")[2];
+   return g.some(function(x){return x.d===dd});
+  }).sort(function(a,b){return a.d<b.d?-1:1});
+  if(!inWeek.length)return;
+  wn++;
+  var first=g[0].d,last=g[g.length-1].d;
+  html+='<div class="wk">الأسبوع '+wn+' · '+first+' – '+last+' '+MON[p.m-1]+'</div>';
+  inWeek.forEach(function(it){
+   var idx=list.indexOf(it),dt=new Date(it.d+"T00:00:00");
+   var dayName=WD[dt.getDay()],dm=+it.d.split("-")[2];
+   html+='<div class="item"><div class="dt">'+dayName+'<br><span class="mut">'+dm+' '+MON[p.m-1]+'</span></div>'
+   +'<input class="t" data-i="'+idx+'" data-f="t" value="'+esc(it.t)+'" placeholder="عنوان الفيديو">'
+   +'<select data-i="'+idx+'" data-f="ty">'+types().map(function(x){return'<option'+(x===it.ty?" selected":"")+'>'+esc(x)+'</option>'}).join("")+'</select>'
+   +'<select data-i="'+idx+'" data-f="st">'+ST.map(function(x){return'<option'+(x===it.st?" selected":"")+'>'+esc(x)+'</option>'}).join("")+'</select>'
+   +'<button class="del" data-del="'+idx+'">حذف</button></div>';
+  });
+ });
+ $("planOut").innerHTML=html;
+ renderStats();
+}
+function renderStats(){
+ var list=items();
+ if(!list.length){$("statsOut").innerHTML='<div class="empty">مفيش خطة للشهر ده لسه</div>';return}
+ var byT={},byS={},i;
+ list.forEach(function(it){byT[it.ty]=(byT[it.ty]||0)+1;byS[it.st]=(byS[it.st]||0)+1});
+ var done=byS["منشور"]||0,pct=Math.round(done/list.length*100);
+ var h='<div class="cards"><div class="card"><b>'+list.length+'</b><span class="mut">فيديو في الشهر</span></div>'
+ +'<div class="card"><b>'+done+'</b><span class="mut">اتنشر</span></div>'
+ +'<div class="card"><b>'+pct+'%</b><span class="mut">نسبة التنفيذ</span></div></div>'
+ +'<div class="bar"><i style="width:'+pct+'%"></i></div>';
+ h+='<h3>حسب النوع</h3><div class="cards">';
+ Object.keys(byT).forEach(function(k){h+='<div class="card"><b>'+byT[k]+'</b><span class="mut">'+esc(k)+'</span></div>'});
+ h+='</div><h3>حسب الحالة</h3><div class="cards">';
+ ST.forEach(function(s){h+='<div class="card"><b>'+(byS[s]||0)+'</b><span class="mut">'+esc(s)+'</span></div>'});
+ h+='</div>';
+ $("statsOut").innerHTML=h;
+}
+
+function bindList(){
+ $("planOut").addEventListener("input",function(e){
+  var el=e.target,f=el.dataset.f,i=el.dataset.i;
+  if(f==null||i==null)return;
+  var list=items();if(!list[+i])return;
+  list[+i][f]=el.value;setItems(list);
+  if(f==="st")renderStats();
+ });
+ $("planOut").addEventListener("change",function(e){
+  var el=e.target,f=el.dataset.f,i=el.dataset.i;
+  if(f==null||i==null)return;
+  var list=items();if(!list[+i])return;
+  list[+i][f]=el.value;setItems(list);renderStats();
+ });
+ $("planOut").addEventListener("click",function(e){
+  var b=e.target.closest?e.target.closest("button"):null;if(!b||b.dataset.del==null)return;
+  var list=items();list.splice(+b.dataset.del,1);setItems(list);render();toast("اتمسح");
+ });
+}
+
+function csv(){
+ var list=items().slice().sort(function(a,b){return a.d<b.d?-1:1});
+ if(!list.length){toast("مفيش خطة للتصدير");return}
+ var rows=[["التاريخ","اليوم","العنوان","النوع","الحالة"]];
+ list.forEach(function(it){
+  var dt=new Date(it.d+"T00:00:00");
+  rows.push([it.d,WD[dt.getDay()],it.t,it.ty,it.st]);
+ });
+ var body=rows.map(function(r){return r.map(function(c){var s=String(c==null?"":c);return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}).join(",")}).join("\r\n");
+ dl("\ufeff"+body,"خطة-محتوى-"+curMonth()+".csv","text/csv;charset=utf-8");
+}
+function txt(){
+ var list=items().slice().sort(function(a,b){return a.d<b.d?-1:1});
+ if(!list.length){toast("مفيش خطة للتصدير");return}
+ var p=parseMonth(curMonth());
+ var out="خطة محتوى "+MON[p.m-1]+" "+p.y+"\n\n";
+ list.forEach(function(it){
+  var dt=new Date(it.d+"T00:00:00");
+  out+=it.d+" ("+WD[dt.getDay()]+") · "+it.ty+" · "+it.st+"\n   "+it.t+"\n";
+ });
+ dl(out,"خطة-محتوى-"+curMonth()+".txt","text/plain;charset=utf-8");
+}
+function dl(text,name,mime){
+ var blob=new Blob([text],{type:mime}),url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download=name;document.body.appendChild(a);a.click();
+ setTimeout(function(){URL.revokeObjectURL(url);document.body.removeChild(a)},600);
+ toast("اتنزّل: "+name);
+}
+
+var tabs=[["plan","الخطة"],["stats","إحصائيات"],["io","تصدير ونسخ"]];
+$("nav").innerHTML=tabs.map(function(t){return'<button data-t="'+t[0]+'">'+t[1]+'</button>'}).join("");
+function show(t){
+ tabs.forEach(function(x){$("s_"+x[0]).classList.toggle("on",x[0]===t)});
+ [].forEach.call($("nav").children,function(b){b.classList.toggle("on",b.dataset.t===t)});
+ if(t==="stats")renderStats();
+}
+$("nav").onclick=function(e){if(e.target.dataset.t)show(e.target.dataset.t)};
+
+$("mon").onchange=function(){render()};
+$("go").onclick=function(){
+ if(items().length&&!confirm("فيه خطة موجودة للشهر ده — أستبدلها بخطة جديدة؟"))return;
+ distribute();
+};
+$("addOne").onclick=function(){
+ var d=prompt("تاريخ الفيديو (سنة-شهر-يوم)",curMonth()+"-01");
+ if(!d)return;
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(d)){toast("الصيغة غلط، مثال: 2026-12-05");return}
+ var list=items(),tp=types()[0]||"فيديو";
+ list.push({d:d,t:"فيديو جديد",ty:tp,st:"فكرة"});
+ list.sort(function(a,b){return a.d<b.d?-1:1});
+ setItems(list);render();toast("اتضاف");
+};
+$("addType").onclick=function(){
+ var v=$("newType").value.trim();if(!v)return;
+ var t=types();if(t.indexOf(v)>=0){toast("النوع موجود");return}
+ t.push(v);saveTypes(t);$("newType").value="";typeBox();render();toast("اتضاف النوع");
+};
+$("xCsv").onclick=csv;$("xTxt").onclick=txt;
+$("xJson").onclick=function(){dl(JSON.stringify(loadDB(),null,2),"خطط-المحتوى-نسخة.json","application/json")};
+$("imp").onchange=function(e){
+ var f=e.target.files[0];if(!f)return;
+ var r=new FileReader();
+ r.onload=function(){
+  try{
+   var obj=JSON.parse(r.result),db=loadDB(),n=0;
+   Object.keys(obj).forEach(function(k){if(Array.isArray(obj[k])){db[k]=obj[k];n++}});
+   saveDB(db);render();toast("اتسترجع "+n+" شهر");
+  }catch(err){toast("الملف مش نسخة صحيحة")}
+ };
+ r.readAsText(f);
+};
+$("wipeMonth").onclick=function(){
+ if(!confirm("تمسح خطة الشهر ده؟"))return;
+ var db=loadDB(),m=curMonth();delete db[m];saveDB(db);render();toast("اتمسحت خطة الشهر");
+};
+$("wipeAll").onclick=function(){
+ if(!confirm("تمسح كل الخطط وكل الأنواع؟ مش هينفع ترجعها."))return;
+ localStorage.removeItem(KEY);localStorage.removeItem(TKEY);
+ dayBox();typeBox();render();toast("اتمسح كل حاجة");
+};
+dayBox();typeBox();bindList();
+curMonth();render();show("plan");
+
+</script>
+</body></html>
