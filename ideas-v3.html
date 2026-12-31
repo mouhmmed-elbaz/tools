@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>مولّد أفكار فيديو</title>
+<style>
+body{font-family:Tahoma,Arial,sans-serif;margin:0;background:#f3f5f9;color:#222}
+header{background:#00695c;color:#fff;padding:14px;text-align:center}
+header h2{margin:0;font-size:20px}header small{display:block;margin-top:4px;font-size:12px;opacity:.9}
+nav{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:8px;background:#fff;border-bottom:1px solid #ddd}
+nav button{padding:8px 12px;border:1px solid #00695c;background:#fff;color:#00695c;border-radius:6px;cursor:pointer;font-size:14px}
+nav button.on{background:#00695c;color:#fff}
+main{max-width:900px;margin:12px auto;padding:0 10px 40px}
+section{display:none;background:#fff;padding:14px;border-radius:10px;box-shadow:0 1px 4px #0002}
+section.on{display:block}
+h3{font-size:16px;margin:14px 0 6px;color:#00695c}
+label{display:block;font-size:13px;color:#555;margin:6px 0 2px}
+input,select,textarea{padding:8px;font-size:15px;box-sizing:border-box;max-width:100%;border:1px solid #bbb;border-radius:6px;font-family:inherit;background:#fff}
+input,select{width:100%}
+button.a{padding:9px 16px;background:#00695c;color:#fff;border:0;border-radius:8px;cursor:pointer;font-size:15px;margin:4px 2px}
+button.g{background:#fff;color:#00695c;border:1px solid #00695c}
+button.s{padding:5px 10px;font-size:13px}
+button.d{background:#b71c1c}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}
+@media(max-width:560px){.grid{grid-template-columns:1fr}}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:8px}
+.card{background:#fff;border:1px solid #e0e0e0;border-right:5px solid #00695c;border-radius:10px;padding:10px 12px;margin:12px 0}
+.card h4{margin:0 0 6px;font-size:16px;line-height:1.5}
+.badge{display:inline-block;background:#e0f2f1;color:#00695c;border-radius:20px;padding:2px 10px;font-size:11px;margin:0 0 4px 4px}
+.hook{background:#fffde7;border:1px dashed #f9a825;border-radius:8px;padding:8px;font-size:14px;margin:6px 0}
+.beat{display:flex;gap:8px;font-size:14px;line-height:1.7;border-bottom:1px dotted #eee;padding:3px 0}
+.beat b{color:#00695c;min-width:52px;font-size:12px;padding-top:3px}
+.mut{font-size:12px;color:#666}
+.thumb{background:#f1f8e9;border-radius:8px;padding:6px 8px;font-size:13px;margin:6px 0}
+.tags{font-size:12px;color:#00695c;margin:4px 0}
+.empty{text-align:center;color:#888;padding:20px;font-size:14px}
+ul.help{font-size:14px;line-height:1.9;padding-right:18px}
+.toast{position:fixed;bottom:16px;right:16px;background:#263238;color:#fff;padding:10px 16px;border-radius:8px;font-size:14px;opacity:0;transition:.3s;pointer-events:none;z-index:9}
+.toast.on{opacity:1}
+</style><script data-goatcounter="https://elbaz.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head><body>
+<header><h2>مولّد أفكار فيديو</h2><small>عنوان + هوك + سيناريو ٦٠–٩٠ ثانية — شغال في متصفحك بدون إنترنت</small></header>
+<nav id="nav"></nav>
+<main>
+<section id="s_gen" class="on">
+<div class="grid">
+<div><label>مجال القناة</label><select id="dom"></select></div>
+<div><label>أو اكتب مجالك بنفسك (اختياري)</label><input id="domFree" placeholder="مثال: تعليم جيتار للمبتدئين"></div>
+<div><label>الجمهور</label><select id="aud"></select></div>
+<div><label>نوع الفيديو</label><select id="fmt"></select></div>
+<div><label>عدد الأفكار</label><select id="cnt"><option>3</option><option selected>5</option><option>7</option><option>10</option></select></div>
+<div><label>الأسلوب</label><select id="tone"></select></div>
+</div>
+<div class="row"><button class="a" id="go">اقترح أفكار</button><button class="a g" id="more">أفكار تانية</button><button class="a g" id="copyAll">نسخ الكل</button></div>
+<div id="out"><div class="empty">اختار المجال ونوع الفيديو، واضغط «اقترح أفكار»</div></div>
+</section>
+<section id="s_fav">
+<h3>الأفكار المحفوظة</h3>
+<div id="favOut"></div>
+<div class="row"><button class="a d" id="favWipe">مسح كل المحفوظات</button></div>
+</section>
+<section id="s_about">
+<h3>الأداة دي بتشتغل إزاي</h3>
+<ul class="help">
+<li>مفيش ذكاء اصطناعي ولا إنترنت: الأفكار بتتجمّع من مكتبة قوالب محلية (قوالب عناوين + هوكات + هيكل سيناريو) متعبّية بمحتوى كل مجال.</li>
+<li>كل فكرة بتطلع بعنوان، هوك أول ٣ ثواني، سيناريو مقسوم بتوقيتات لحد ٦٠–٩٠ ثانية، نص مقترح للثمبنيل، وهاشتاجات.</li>
+<li>«أفكار تانية» بتخلط الاختيارات من الأول، فممكن تطلع نفس القالب بمحتوى مختلف — عدّل في الصياغة براحتك، دي نقطة بداية مش نص نهائي.</li>
+<li>المفضلة بتتحفظ في متصفحك بس (localStorage). مفيش حاجة بتترفع لأي سيرفر.</li>
+<li>لو مسحت بيانات المتصفح هتضيع المحفوظات، فخُد نسخة بالنسخ من هنا لو محتاجها.</li>
+</ul>
+</section>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+var DOMAINS=[
+{id:"acc",name:"محاسبة ومالية",
+topics:["التأمينات الاجتماعية","ضريبة كسب العمل","الفرق بين الربح والكاش","القوائم المالية","جرد المخزون","تحصيل المديونيات","تسعير المنتج","الميزانية الشهرية","الفاتورة الإلكترونية","الإهلاك"],
+problems:["مش عارف فلوسك بتروح فين","الربح في الورق والخزنة فاضية","بتخلص الشهر قبل المرتب","مش عارف تسعّر منتجك صح"],
+mistakes:["بتحسب الربح قبل ما تخصم المصاريف","بتخلط فلوس الشغل بفلوس البيت","مش بتسجل الفواتير الآجلة","بتدفع الضريبة في آخر لحظة","بتشتري مخزون زيادة عن الاحتياج"],
+myths:["المحاسبة للشركات الكبيرة بس","الربح معناه إن معاك كاش","الميزانية بتتعمل مرة في السنة","المحاسب بس اللي يفهم القوائم"],
+facts:["أغلب المشاريع الصغيرة بتقفل بسبب الكاش مش بسبب قلة الأرباح","فاتورة آجلة واحدة بتوقف شغل شهر كامل","خطأ تسعير صغير بياكل ربح الشهر"],
+examples:["صاحب محل ملابس بيبيع ٥٠ ألف في الشهر وطلع خسران","موظف بيقبض ١٥ ألف ومش قادر يوفر جنيه","كافيه كان بيدفع ضريبة غلط ٣ سنين"],
+terms:["قائمة التدفقات النقدية","نقطة التعادل","هامش الربح الإجمالي","رأس المال العامل"],
+questions:["ليه مرتبي بيقل كل شهر؟","إزاي أعرف مشروعي كسبان ولا لأ؟","إمتى أدفع الضريبة؟","الفرق بين المصروف والأصل إيه؟"]},
+{id:"edu",name:"تعليم وشرح",
+topics:["المذاكرة بذكاء","تنظيم الوقت","الحفظ السريع","حل المسائل","المراجعة قبل الامتحان","التركيز في الموبايل","تعلم لغة جديدة","الملخصات"],
+problems:["بتذاكر ساعات وبعدها مش فاكر حاجة","بتأجل كل حاجة لآخر يوم","بتفتح الكتاب وتقفل الموبايل وتقعد تسكرول","بتفهم الدرس ومش عارف تحل"],
+mistakes:["بتذاكر بمزاج مش بجدول","بتقرا بس ومش بتكتب","بتذاكر كل المواد في يوم واحد","مش بتعيد على الغلط"],
+myths:["الذكي بس اللي ينجح","المذاكرة الطويلة هي الصح","الحفظ مش مهم","لو فهمت مرة واحدة خلاص"],
+facts:["المراجعة على فترات متباعدة بتوفر نص وقت المذاكرة","٤٥ دقيقة مركّز أفضل من ٣ ساعات متقطعة","حل مسألة واحدة بنفسك أفضل من قراءة عشر حلول"],
+examples:["طالب كان بيجيب ٥٠٪ ووصل ٨٥٪ في شهرين","بنت كانت بتذاكر ٨ ساعات وبتنسى، ونظمت وقتها بساعتين","واحد اتعلّم لغة في سنة وهو موظف"],
+terms:["المراجعة المتباعدة","التعلّم النشط","بومودورو","الخريطة الذهنية"],
+questions:["إزاي أذاكر من غير ما أنسى؟","ليه بذاكر ومش بجيب درجات؟","أذاكر كام ساعة في اليوم؟","أزاكر قبل الامتحان بكام يوم؟"]},
+{id:"kids",name:"أطفال",
+topics:["الأرقام","الحروف","آداب الكلام","ترتيب الغرفة","غسل الأسنان","أكل الخضار","المشاركة","الأمانة"],
+problems:["الطفل بيقعد على التابلت طول اليوم","الطفل بيعاند وقت النوم","بيرفض الأكل","بيخاف من المدرسة"],
+mistakes:["بتوعد الطفل ومش بتنفذ","بتصحّحه قدام الناس","بتستخدم الشاشة عشان يسكت","بتقارنه بأخوه"],
+myths:["الطفل الصغير مش بيفهم","الضرب بيربّي","الشاشة بتعلّم","الحلويات مكافأة كويسة دايماً"],
+facts:["الطفل بيقلد اللي بيشوفه مش اللي بتقوله","الروتين الثابت بيقلل العند","الحكاية قبل النوم بتحسّن الكلام والتخيل"],
+examples:["طفل كان بيعيط عند النوم وبقى بينام بمزاجه بروتين","طفلة كانت بترفض الخضار وأكلته لما شاركت في تحضيره","طفل خايف من المدرسة ودخل لوحده بعد أسبوع"],
+terms:["المكافأة الوصفية","الحدود الواضحة","الروتين","اللعب الموجّه"],
+questions:["إزاي أقلل الشاشة لطفلي؟","إزاي أخليه ياكل؟","إزاي أتعامل مع العند؟","أحكي له إيه قبل النوم؟"]},
+{id:"story",name:"قصص وحكايات",
+topics:["قصة قبل النوم","حكاية من التراث","قصة الصحابة","حدوتة تعليمية","قصة عن الصدق","حكاية عن الشجاعة"],
+problems:["مش لاقي حكايات مناسبة لأطفالك","الحكايات القديمة مش مفهومة للصغيرين","مش عارف تبدأ الحكاية منين","القصة بتطول والطفل بيسرح"],
+mistakes:["بتبدأ بمقدمة طويلة","بتحط تفاصيل كتير في أول ٣٠ ثانية","بتخلص من غير عبرة واضحة","الصوت ثابت من غير تشويق"],
+myths:["الحكاية لازم تكون طويلة","العبرة لازم تتقال صريحة","القصص للأطفال بس","الصوت الواحد ممل"],
+facts:["الهوك في أول ٦ ثواني بيحدد مين هيكمل","قصة واحدة + قيمة واحدة بتتفتكر أكتر من ٥ قيم","التكرار البسيط بيرسّخ القيمة عند الأطفال"],
+examples:["حكاية عن ولد ضاع في السوق واتعلم يسأل","حدوتة عن نملة جمعت في الصيف","قصة عن كذبة صغيرة كبرت"],
+terms:["بداية/صراع/تحول/نهاية","العبرة","الراوي","التوتر"],
+questions:["إزاي أحكي قصة تخلي الطفل يسمع للآخر؟","أنهي نوع حكايات مناسب لعمر ٥ سنين؟","إزاي أحوّل قصة لسلسلة حلقات؟"]},
+{id:"food",name:"طبخ وأكل",
+topics:["أكل صحي في البيت","وجبات في ١٥ دقيقة","تحضير أكل الأسبوع","المخبوزات","الحلويات الشرقية","أكل أطفال"],
+problems:["مش عارف تعمل إيه للغداء","بتطلب دليفري كل يوم","الأكل بيطلع ناشف أو محروق","المكونات بتتلف وترميها"],
+mistakes:["بتحط الملح في الأول","بتفتح الفرن كل شوية","بتطبخ على نار عالية من أول خطوة","مش بتوزن المكونات"],
+myths:["الأكل الصحي غالي","الطبخ محتاج موهبة","الوجبات السريعة أسرع","التوابل الكتير بتخرب"],
+facts:["تحضير المكونات قبل الطبخ بيوفر نص الوقت","أغلب أخطاء الأكل من الفرن أو النار العالية","وجبة واحدة متحضّرة توفر فلوس ٣ طلبات"],
+examples:["واحد كان بيطلب دليفري كل يوم واتعلم ٣ وجبات","أم اشتغلت وبتجهز أكل الأسبوع في ساعتين","طالب كان بياكل برة واتعلم يعمل فطار سريع"],
+terms:["ميز إن بلاس","السلق","التسبيك","التحضير المسبق"],
+questions:["إزاي أطبخ وجبات الأسبوع في ساعتين؟","إيه أسرع وجبة صحية؟","ليه الرز بيطلع معجن؟","إزاي أطبخ لطفل صعب الإرضاء؟"]},
+{id:"tech",name:"تقنية وموبايل",
+topics:["تنظيم الموبايل","حماية الحسابات","النسخ الاحتياطي","الذكاء الاصطناعي في الشغل","أدوات مجانية","بطء اللابتوب","الواي فاي"],
+problems:["الموبايل بيقف ومليان صور","بتنسى كلمات السر","ضاعت صور مهمة","اللابتوب بطيء جداً"],
+mistakes:["مفيش نسخة احتياطية","بتستخدم نفس كلمة السر في كل حاجة","بتحمّل تطبيقات من غير ما تقرا الصلاحيات","بتضغط لينك من رسالة مجهولة"],
+myths:["الموبايل مليان لازم يتغير","الذكاء الاصطناعي بيفهم كل حاجة","التخزين السحابي آمن بشكل مطلق","المضاد للفيروسات لوحده كفاية"],
+facts:["معظم فقدان الصور بسبب مفيش نسخة احتياطية","إعادة استخدام كلمة السر هي أشهر سبب لاختراق","٩٠٪ من مشاكل البطء من الحاجة للمساحة"],
+examples:["حد ضاع منه ٣ سنين صور","موظف اتعلم ٣ أدوات مجانية ووفر ساعتين يومياً","صاحب محل اتنصب عليه من لينك وهمي"],
+terms:["المصادقة الثنائية","النسخ الاحتياطي","البرمجيات الخبيثة","السحابة"],
+questions:["إزاي أنقل صوري من غير ما أضيعها؟","إيه أسهل طريقة لحماية حساباتي؟","إزاي أسرّع موبايلي؟","أنهي أدوات مجانية بديل للاشتراكات؟"]},
+{id:"biz",name:"مشاريع صغيرة وبيع",
+topics:["أول ١٠٠ عميل","تسعير الخدمة","التسويق المجاني","التعامل مع العميل الصعب","إدارة المخزون","البيع أونلاين"],
+problems:["محدش بيعرف عنك حاجة","بتشتغل كتير وبتكسب قليل","العميل بيسأل وبيختفي","المنافس أرخص منك"],
+mistakes:["بتنزل السعر عشان تبيع","بتستنى العميل ييجي لوحده","مفيش متابعة للعميل بعد البيع","مش بتحسب تكلفة وقتك"],
+myths:["محتاج رأس مال كبير عشان تبدأ","المنافس الأرخص بيكسب","الإعلانات المدفوعة هي الحل الوحيد","السوق مليان خلاص"],
+facts:["متابعة العميل مرة واحدة بترجع جزء من البيع","أول ١٠٠ عميل بييجوا من مكان قريب أو معارف","تقليل السعر بيكسر الربح أكتر من زيادة الجودة"],
+examples:["محل صغير كبر من البوستات المجانية","فريلانسر رفع سعره وضعف دخله","صاحب مشروع ضاع منه عميل كبير بسبب عدم المتابعة"],
+terms:["القيمة المقترحة","تكلفة العميل","معدل التحويل","التكرار"],
+questions:["إزاي أجيب أول ١٠ عملاء؟","أرفع سعري إزاي من غير ما أخسر الناس؟","أعلن ببلاش إزاي؟","إزاي أتعامل مع عميل بيقول غالي؟"]},
+{id:"health",name:"صحة ورياضة",
+topics:["الرياضة في البيت","النوم","فقدان الوزن","الظهر والرقبة","التمارين للبدايات","شرب المياه","الإجهاد"],
+problems:["بتقعد كتير وبتحس بوجع في ظهرك","بتنام متأخر وبتصحى تعبان","بتاكل بسرعة وبتحس بالخمول","مفيش وقت للجيم"],
+mistakes:["بتبدأ بتمارين صعبة","بتتمرن على معدة فاضية أو مملية","بتهمل الإطالة","بتنام أقل من ٦ ساعات"],
+myths:["التمرين لازم يكون ساعة","العضلات بتحتاج مكملات","الدهون كلها مضرة","المشي ملوش فايدة"],
+facts:["١٥ دقيقة يومياً ثابتة أفضل من ساعة أسبوعياً","النوم أقل من ٦ ساعات بيكسر نزول الوزن","الحمل التدريجي أهم من التمرين نفسه"],
+examples:["واحد خسر ١٢ كيلو بالمشي وتنظيم الأكل","بنت بقت تتمرن ٢٠ دقيقة في البيت","موظف حل وجع رقبته بتعديل الشاشة"],
+terms:["الحمل التدريجي","الإطالة","السعرات","التعافي"],
+questions:["أبدأ رياضة إزاي من الصفر؟","إزاي أقلل أكل من غير جوع؟","أجيب ظهر مستقيم إزاي في الشغل؟","أنام كام ساعة؟"]},
+{id:"hist",name:"تاريخ ودين",
+topics:["قصص الصحابة","سيرة النبي ﷺ","فتوحات إسلامية","الأندلس","حضارة مصر","معارك فاصلة","أعلام العلم"],
+problems:["القصص التاريخية بتتقال مختصرة ومبهرة","الأطفال مش فاهمين السياق","التفاصيل بتحصل مشوشة","مفيش مصادر واضحة"],
+mistakes:["بتبدأ بمقدمة طويلة","بتستخدم أسماء كتير من غير تعريف","بتحكي من غير تاريخ","بتخلط الروايات الضعيفة"],
+myths:["التاريخ ممل","الحفظ هو الفهم","التاريخ مجرد أرقام","كل ما هو قديم صحيح"],
+facts:["القصة الشخصية بتخلي المعلومة تثبت","ذكر التاريخ والمكان بيزود المصداقية","حلقة واحدة + فكرة واحدة أفضل"],
+examples:["سلسلة سيرة بسيطة جابت متابعين جداد","حلقة عن صحابي واحد وموقف واحد وصلت لآلاف المشاهدات"],
+terms:["السند","المصدر","السياق","التوثيق"],
+questions:["إزاي أحكي قصة تاريخية للأطفال؟","إزاي أوثّق معلومة قبل ما أنشرها؟","أبدأ سلسلة سيرة إزاي؟"]},
+{id:"mkt",name:"تسويق وسوشيال ميديا",
+topics:["الترند","المحتوى القصير","الجمهور المستهدف","التسويق ببلاش","بناء صفحة","الكوبي رايتنج"],
+problems:["الفيديوهات بتطلع مشاهدات ضعيفة","بتنشر ومحدش بيتفاعل","الصفحة واقفة من غير متابعين","الإعلان بياخد فلوس ومفيش نتيجة"],
+mistakes:["بتبدأ بمقدمة تعريفية","بتنشر بغير انتظام","بتتكلم عن نفسك مش عن مشكلة الجمهور","بتحط لوجو في أول ثانية"],
+myths:["الترند لوحده بيجيب متابعين","المحتوى الطويل مش بينجح","الإعلان المدفوع ضروري","المتابعين أهم من التفاعل"],
+facts:["أول ٣ ثواني بتحدد ٧٠٪ من المشاهدة","الانتظام أقوى من الكمية","فيديو بيعالج مشكلة حقيقية بيتشارك أكتر"],
+examples:["صفحة بقت ١٠ آلاف متابع في ٣ شهور بمحتوى واحد مكرر","منشور بسيط جاب ٥٠ عميل","حساب صغير عمل ريلز بـ ٢ مليون مشاهدة"],
+terms:["الهوك","التحويل","الجمهور","التكرار"],
+questions:["إزاي أعمل فيديو يتشارك؟","أنشر كام مرة في الأسبوع؟","إزاي أكتب أول ثانية؟","إزاي أحوّل المتابعين لعملاء؟"]}
+];
+var AUD=[["beg","مبتدئين"],["pro","محترفين"],["kid","أطفال"],["stu","طلبة"],["own","أصحاب مشاريع صغيرة"],["gen","جمهور عام"]];
+var FMT=[["all","كل الأنواع"],["short","شورتس"],["explain","شرح ٦–١٠ دقايق"],["list","قائمة/لستة"],["compare","مقارنة"],["story","قصة/حكاية"],["qa","رد على سؤال شائع"],["demo","خطوة بخطوة (عملي)"]];
+var TONE=[["direct","مباشر"],["warm","ودود"],["suspense","تشويقي"]];
+var CTA={direct:"اكتبلي في الكومنت رأيك، ولو عايز الجزء التاني اضغط متابعة",warm:"لو الفكرة دي ساعدتك، ابعت الفيديو لحد محتاجه واحفظه عندك",suspense:"خلّي عينك على الجزء اللي بعده — فيه حاجة هتغير رأيك"};
+var OPEN={direct:"",warm:"خلينا نتكلم بصراحة شوية: ",suspense:"فيه حاجة مش طبيعية هنا — "};
+
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function pickN(a,n){var c=a.slice(),o=[];while(c.length&&o.length<n){o.push(c.splice(Math.floor(Math.random()*c.length),1)[0])}return o}
+function audLabel(k){for(var i=0;i<AUD.length;i++)if(AUD[i][0]==k)return AUD[i][1];return "جمهور عام"}
+
+function mkTime(beats,long){
+ var total=long?85:52,ctaLen=10,n=beats.length,out=[],start=3;
+ var midCount=n-2,usable=total-start-ctaLen,each=midCount>0?usable/midCount:usable,t=start;
+ for(var i=0;i<n;i++){
+  var s,e;
+  if(i===0){s=0;e=start}
+  else if(i===n-1){s=Math.round(total-ctaLen);e=total}
+  else{s=Math.round(t);e=Math.round(t+each);t+=each}
+  out.push({t:ar(s)+"–"+ar(e),label:beats[i].label,text:beats[i].text});
+ }
+ return out;
+}
+function ar(n){return String(n).replace(/[0-9]/g,function(d){return "٠١٢٣٤٥٦٧٨٩"[d]})}
+
+function P(ctx){
+ var d=ctx.d,t=ctx.topic,long=ctx.fmt!=="short",A=ctx.tone==="suspense";
+ var pats=[
+ {f:["list","explain","short","demo"],run:function(){
+  var m=pickN(d.mistakes,3);
+  return{title:"٣ أخطاء في "+t+" بتضيّعلك فلوس ووقت",hook:OPEN[ctx.tone]+"لو بتعمل "+(m[0]||"الغلط المعتاد")+"، الفيديو ده هيوفّرلك وقت وفلوس من أول دقيقة",
+   beats:[{label:"الهوك",text:"لو بتعمل "+(m[0]||"الغلط")+"، إنت مش لوحدك — وده أشهر غلط بيتكرر."},
+   {label:"الغلطة ١",text:(m[0]||"الغلط الأول")+" — ليه بتحصل، وبتكلفك إيه على المدى الطويل."},
+   {label:"الغلطة ٢",text:(m[1]||"الغلط التاني")+" — أبسط تعديل يمنعها من بكرة."},
+   {label:"الغلطة ٣",text:(m[2]||"الغلط التالت")+" — العلامة اللي تقولك إنك واقع فيها."},
+   {label:"مثال",text:pick(d.examples)+" — شوف الفرق لما اتظبط."},
+   {label:"الخلاصة",text:"اختار غلطة واحدة بس من التلاتة وابدأ بيها النهاردة. "+CTA[ctx.tone]}],
+  thumb:"٣ أخطاء في "+t,tags:["#"+d.name.split(" ")[0],"#"+t.split(" ")[0],"#نصايح"]}
+ }},
+ {f:["explain","demo","list"],run:function(){
+  var s=pickN(d.topics,1)[0],st=["اعرف نقطة البداية: اكتب وضعك الحالي في سطر","اعمل الخطوة الأولى الصغيرة النهاردة","قيس النتيجة بعد أسبوع وعدّل"];
+  return{title:"إزاي تبدأ "+t+" من الصفر — خطوة بخطوة",hook:"مش محتاج خبرة ولا فلوس: ٣ خطوات وتبدأ "+t+" النهاردة",
+   beats:[{label:"الهوك",text:"مش محتاج خبرة ولا فلوس: ٣ خطوات بس وتبدأ "+t+" النهاردة."},
+   {label:"الخطوة ١",text:st[0]+" — وأشهر مشكلة هنا: "+pick(d.problems)+"."},
+   {label:"الخطوة ٢",text:st[1]+" — ولو غلطت، الغلطة الصغيرة أرخص من التأخير."},
+   {label:"الخطوة ٣",text:st[2]+" — ومتقيسش على إحساسك، قيس على رقم."},
+   {label:"تحذير",text:"أكبر عائق: "+(pick(d.mistakes)||"التأجيل")+" — ده اللي بيوقف أغلب الناس."},
+   {label:"الخلاصة",text:CTA[ctx.tone]}],
+  thumb:"من الصفر — خطوة بخطوة",tags:["#تعلم","#"+t.split(" ")[0],"#خطوات"]}
+ }},
+ {f:["explain","list","short"],run:function(){
+  var my=pick(d.myths);
+  return{title:"أسوأ نصيحة سمعتها عن "+t,hook:"«"+my+"» — النصيحة دي بتتقال كتير وهي سبب مشكلتك",
+   beats:[{label:"الهوك",text:"«"+my+"» — كلام بيتقال كتير، وهقولك ليه غلط."},
+   {label:"الغلط",text:"لو مشيت وراها، هتصرف وقت وفلوس في الاتجاه الغلط."},
+   {label:"الصح",text:"الصح إنك تبدأ من "+(pick(d.topics)||t)+" وتقيس النتيجة، مش تسمع وتنفّذ."},
+   {label:"دليل",text:pick(d.facts)+"."},
+   {label:"مثال",text:pick(d.examples)+"."},
+   {label:"الخلاصة",text:CTA[ctx.tone]}],
+  thumb:"النصيحة الغلط",tags:["#تصحيح_مفاهيم","#"+t.split(" ")[0]]}
+ }},
+ {f:["compare","explain"],run:function(){
+  var term=pick(d.terms);
+  return{title:t+" مقابل "+term+" — الفرق في دقيقة",hook:"الاتنين شبه بعض في الاسم، بس الفرق بينهم بيفرق في النتيجة والفلوس",
+   beats:[{label:"الهوك",text:"الاتنين شبه بعض في الاسم، والفرق بينهم هو اللي بيفرق في النتيجة."},
+   {label:"الأول",text:t+": التعريف في سطر، وإمتى تحتاجه."},
+   {label:"التاني",text:term+": التعريف في سطر، وإمتى تحتاجه."},
+   {label:"الفرق",text:"الفرق العملي: إيه اللي بيتغير في شغلك لو خلطت بينهم."},
+   {label:"مثال",text:pick(d.examples)+"."},
+   {label:"الخلاصة",text:CTA[ctx.tone]}],
+  thumb:t+" ولا "+term+"؟",tags:["#مقارنة","#"+t.split(" ")[0]]}
+ }},
+ {f:["story","short"],run:function(){
+  var ex=pick(d.examples);
+  if(ctx.usedEx){var cand=d.examples.filter(function(x){return ctx.usedEx.indexOf(x)<0});if(cand.length)ex=pick(cand);ctx.usedEx.push(ex);}
+  return{title:"قصة: "+ex,hook:"خد بالك: "+(pick(d.problems)||"في مشكلة بتتكرر")+" — القصة دي بدأت من النقطة دي بالظبط، واتغيرت",
+   beats:[{label:"البداية",text:pick(d.problems)+" — وكل يوم بيأجل الحل."},
+   {label:"الصراع",text:"جرّب حلول كتير، وكل مرة ترجع لنفس النقطة. الضغط زاد."},
+   {label:"التحول",text:"قرر يوقف ويقيس: لقى إن "+(pick(d.mistakes)||"الغلط الأساسي")+" هو السبب الحقيقي."},
+   {label:"النتيجة",text:"غيّر حاجة واحدة بس، وبدأ الفرق يبان في أول شهر."},
+   {label:"العبرة",text:"المشكلة غالباً مش في المجهود، في نقطة واحدة غلط. "+CTA[ctx.tone]}],
+  thumb:"قصة حقيقية",tags:["#قصة","#"+d.name.split(" ")[0]]}
+ }},
+ {f:["qa","explain","short"],run:function(){
+  var q=pick(d.questions);
+  return{title:"«"+q+"» — الإجابة في ٦٠ ثانية",hook:"السؤال ده بيتكرر عليّ كل يوم: «"+q+"» — والإجابة أبسط مما تتوقع",
+   beats:[{label:"السؤال",text:"«"+q+"»"},
+   {label:"الإجابة",text:"الإجابة المختصرة في سطرين: السبب الحقيقي إن "+(pick(d.mistakes)||"في حاجة أساسية بتتعمل غلط")+"."},
+   {label:"التفصيل",text:"والتفصيل: إيه اللي بيحصل، وإيه اللي المفروض يحصل مكانه."},
+   {label:"استثناء",text:"الحالة الوحيدة اللي الكلام ده بيتغير فيها، وإمتى تسأل مختص."},
+   {label:"الخلاصة",text:CTA[ctx.tone]}],
+  thumb:q.replace(/[؟?]/g,""),tags:["#سؤال_وجواب","#"+d.name.split(" ")[0]]}
+ }},
+ {f:["explain","short","demo"],run:function(){
+  return{title:t+" في ٦٠ ثانية",hook:"لو عندك دقيقة واحدة بس، هتفهم "+t+" وهتعرف تبدأ منين",
+   beats:[{label:"الهوك",text:"دقيقة واحدة بس، وهتفهم "+t+" كويس."},
+   {label:"يعني إيه",text:"تعريف بسيط بكلامك في سطر واحد: "+t+" — من غير مصطلحات."},
+   {label:"ليه يهمك",text:"المشكلة اللي بيحلها: "+(pick(d.problems)||"نتيجة مش واضحة")+"."},
+   {label:"مثال",text:pick(d.examples)+"."},
+   {label:"الخلاصة",text:CTA[ctx.tone]}],
+  thumb:t+" في دقيقة",tags:["#شرح_سريع","#"+t.split(" ")[0]]}
+ }},
+ {f:["list","demo"],run:function(){
+  var items=pickN(d.topics,4);
+  return{title:"تشيك ليست قبل ما تبدأ في "+t,hook:"٤ حاجات لو مش جاهزة، متبدأش "+t+" — هتوفر على نفسك شهور",
+   beats:[{label:"الهوك",text:"٤ حاجات لو مش جاهزة، الأفضل تأجل البداية."},
+   {label:"١",text:items[0]+": إيه اللي لازم يكون واضح قبل ما تبدأ."},
+   {label:"٢",text:items[1]+": الحاجة اللي أغلب الناس بتنساها."},
+   {label:"٣",text:items[2]+": بتحميك من "+(pick(d.mistakes)||"غلطة شائعة")+"."},
+   {label:"٤",text:items[3]+": بتخلي القياس سهل بعدين."},
+   {label:"الخلاصة",text:CTA[ctx.tone]}],
+  thumb:"تشيك ليست",tags:["#تشيك_ليست","#"+d.name.split(" ")[0]]}
+ }},
+ {f:["explain","list","short"],run:function(){
+  var f=pick(d.facts);
+  return{title:"الرقم اللي بيغيّر طريقة تفكيرك في "+t,hook:"«"+f+"» — لو فهمت الرقم ده، هتتعامل مع "+t+" بشكل تاني خالص",
+   beats:[{label:"الهوك",text:"الرقم ده هيغير نظرتك: "+f+"."},
+   {label:"تفسيره",text:"ليه بيحصل كده، وإيه اللي بيخلي النتيجة تتكرر."},
+   {label:"على أرض الواقع",text:pick(d.examples)+"."},
+   {label:"تطبيق",text:"حاجة واحدة تعملها النهاردة بناءً على الرقم ده."},
+   {label:"الخلاصة",text:CTA[ctx.tone]}],
+  thumb:"رقم يغيّر كل حاجة",tags:["#أرقام","#"+t.split(" ")[0]]}
+ }},
+ {f:["explain","demo","qa"],run:function(){
+  return{title:"الغلطة اللي بتضيّع مجهودك في "+t,hook:"المشكلة مش في مجهودك — المشكلة في "+(pick(d.mistakes)||"حاجة واحدة")+"، وهقولك الحل",
+   beats:[{label:"الهوك",text:"إنت مش مقصّر — في حاجة واحدة بس بتعطّلك."},
+   {label:"الغلطة",text:(pick(d.mistakes)||"الغلط الشائع")+" — وشكلها بسيط عشان كده محدش بياخد باله."},
+   {label:"العَرَض",text:"اللي بيبان في الآخر: "+(pick(d.problems)||"نتيجة واقفة مكانها")+"."},
+   {label:"ليه بتحصل",text:"السبب الحقيقي وراها، واللي بيخليها تتكرر."},
+   {label:"الحل",text:"تعديل واحد صغير، تقدر تعمله النهاردة."},
+   {label:"الخلاصة",text:CTA[ctx.tone]}],
+  thumb:"الغلطة اللي بتوقفك",tags:["#حلول","#"+t.split(" ")[0]]}
+ }},
+ {f:["list","demo","explain"],run:function(){
+  var terms=pickN(d.terms,3);
+  return{title:"٣ حاجات تخلي "+t+" أسهل وأسرع",hook:"بلاش شغل بالطريقة الصعبة — ٣ حاجات توفرلك ساعات في "+t,
+   beats:[{label:"الهوك",text:"٣ حاجات بس، وهتوفر وقت ومجهود."},
+   {label:"١",text:terms[0]+": إيه هي وبتوفر إيه."},
+   {label:"٢",text:terms[1]+": الطريقة اللي بتختصر خطوات."},
+   {label:"٣",text:terms[2]+": اللي بتخليك تقيس النتيجة."},
+   {label:"الخلاصة",text:CTA[ctx.tone]}],
+  thumb:"٣ حاجات تسهّل عليك",tags:["#أدوات","#"+d.name.split(" ")[0]]}
+ }},
+ {f:["explain","compare","short"],run:function(){
+  return{title:"قبل وبعد: "+t+" لما بيتعمل صح",hook:"شوف الفرق بين اللي بيعمل "+t+" بالطريقة دي، واللي بيعمله بالطريقة الغلط",
+   beats:[{label:"الهوك",text:"الفرق بين الاتنين مش في المجهود، في الطريقة."},
+   {label:"قبل",text:"الوضع الغلط: "+(pick(d.problems)||"لف ودوران")+" — ونفس النتيجة كل شهر."},
+   {label:"بعد",text:"الوضع الصح: نفس الشخص، نفس الوقت، نتيجة مختلفة."},
+   {label:"اللي اتغير",text:"حاجة واحدة بس: "+(pick(d.mistakes)||"غلطة")+" اتشالت."},
+   {label:"الخلاصة",text:CTA[ctx.tone]}],
+  thumb:"قبل وبعد",tags:["#قبل_وبعد","#"+t.split(" ")[0]]}
+ }}
+ ];
+ var ok=pats.filter(function(p){return p.f.indexOf(ctx.fmt)>=0});
+ if(!ok.length)ok=pats;
+ return pick(ok).run();
+}
+
+var BATCH=[],KEY="idea_favs_v1",TKEY="idea_drafts_v1";
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function toast(m){var t=$("toast");t.textContent=m;t.classList.add("on");setTimeout(function(){t.classList.remove("on")},1600)}
+function copy(txt){
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){toast("اتنسخ ✓")},function(){fallbackCopy(txt)});}
+ else fallbackCopy(txt);
+}
+function fallbackCopy(txt){
+ var ta=document.createElement("textarea");ta.value=txt;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();
+ try{document.execCommand("copy");toast("اتنسخ ✓")}catch(e){toast("مش قادر ينسخ، اختار النص بإيدك")}
+ document.body.removeChild(ta);
+}
+function favs(){try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return[]}}
+function saveFavs(a){localStorage.setItem(KEY,JSON.stringify(a))}
+function ideaText(it){
+ var s=it.title+"\n\nالهوك (أول ٣ ثواني):\n"+it.hook+"\n\nالسيناريو ("+it.len+"):\n";
+ it.beats.forEach(function(b){s+="["+b.t+" ث] "+b.label+": "+b.text+"\n"});
+ s+="\nنص الثمبنيل: "+it.thumb+"\n"+it.tags.join(" ")+"\n";
+ return s;
+}
+function card(it,idx,favMode){
+ return '<div class="card"><span class="badge">'+esc(it.fmtName)+'</span><span class="badge">'+esc(it.domain)+'</span><span class="badge">'+esc(it.len)+'</span>'
+ +'<h4>'+esc(it.title)+'</h4>'
+ +'<div class="hook"><b>الهوك:</b> '+esc(it.hook)+'</div>'
+ +it.beats.map(function(b){return '<div class="beat"><b>'+esc(b.t)+'</b><span><b>'+esc(b.label)+':</b> '+esc(b.text)+'</span></div>'}).join("")
+ +'<div class="thumb"><b>نص الثمبنيل:</b> '+esc(it.thumb)+'</div><div class="tags">'+esc(it.tags.join(" "))+'</div>'
+ +'<div class="row"><button class="a s" data-copy="'+idx+'">نسخ الفكرة كاملة</button>'
+ +'<button class="a g s" data-save="'+idx+'">'+(favMode?"مسح":"حفظ في المفضلة")+'</button></div></div>';
+}
+function generate(){
+ var domId=$("dom").value,free=$("domFree").value.trim();
+ var d=null;DOMAINS.forEach(function(x){if(x.id===domId)d=x});
+ if(free)d=freeDomain(free);
+ var fmt=$("fmt").value,aud=$("aud").value,tone=$("tone").value,n=parseInt($("cnt").value,10)||5;
+ var pool=["short","explain","list","compare","story","qa","demo"],fpool=pool.slice(),fi=0;
+ var used={},titles={},exUsed=[],out=[];
+ for(var i=0;i<n;i++){
+  var f=fmt==="all"?fpool[(fi++)%fpool.length]:fmt;
+  var len=f==="short"?"٣٠–٦٠ ثانية":"٦٠–٩٠ ثانية";
+  var it=null,tries=0;
+  while(tries++<10){
+   var topic=pick(d.topics),tt=0;
+   while(used[topic]&&tt++<8)topic=pick(d.topics);
+   var ctx={d:d,topic:topic,fmt:f,tone:tone,usedEx:exUsed};
+   it=P(ctx);
+   if(!titles[it.title]){used[topic]=1;titles[it.title]=1;break}
+  }
+  it.domain=d.name;it.fmtName=fmtLabel(f);it.len=len;
+  it.aud=audLabel(aud);it.beats=mkTime(it.beats,f!=="short");
+  out.push(it);
+ }
+ BATCH=out;
+ $("out").innerHTML=out.map(function(it,i){return card(it,i,false)}).join("");
+}
+function freeDomain(t){
+ var base=DOMAINS.filter(function(x){return x.id==="edu"})[0];
+ var t2=[t,t+" للمبتدئين","أول خطوة في "+t,"أخطاء "+t,"أدوات "+t,"تعلّم "+t];
+ return{id:"free",name:t,topics:t2,
+  problems:["مش عارف تبدأ منين في "+t,"بتتفرج كتير وبتطبق قليل","بتقارن نفسك بواحد متقدم سنين"],
+  mistakes:["بتبدأ بأصعب حاجة","بتشتت نفسك في أكتر من مجال","مفيش تطبيق عملي","بتحفظ من غير فهم"],
+  myths:["لازم تبدأ بدري","محتاج كورس مدفوع","الممارسة لوحدها كفاية","مفيش شغل في المجال ده"],
+  facts:["٢٠ دقيقة تطبيق يومياً أقوى من كورس كامل مرة واحدة","التطبيق العملي بيثبت المعلومة أضعاف المشاهدة"],
+  examples:["واحد بدأ "+t+" في ٢٠ دقيقة يومياً","شخص كان بيبدأ كل حاجة ومكملش، ووصل لما التزم بحاجة واحدة"],
+  terms:["الأساسيات","التطبيق العملي","المشروع الأول","التقييم"],
+  questions:["أبدأ "+t+" إزاي؟","أتعلم "+t+" في كام شهر؟","محتاج فلوس عشان أبدأ "+t+"؟"]};
+}
+function fmtLabel(k){for(var i=0;i<FMT.length;i++)if(FMT[i][0]===k)return FMT[i][1];return "فيديو"}
+function renderFav(){
+ var a=favs();
+ if(!a.length){$("favOut").innerHTML='<div class="empty">مفيش أفكار محفوظة لسه — احفظ أي فكرة من صفحة الأفكار</div>';return}
+ $("favOut").innerHTML=a.map(function(it,i){return card(it,i,true)}).join("");
+}
+function bindCards(container,favMode){
+ container.onclick=function(e){
+  var b=e.target.closest?e.target.closest("button"):null;if(!b)return;
+  var src=favMode?favs():BATCH;
+  if(b.dataset.copy!=null){var it=src[+b.dataset.copy];if(it){copy(ideaText(it))}}
+  if(b.dataset.save!=null){
+   var i2=+b.dataset.save,obj=src[i2];if(!obj)return;
+   var a=favs();
+   if(favMode){a.splice(i2,1);saveFavs(a);renderFav();toast("اتمسحت من المفضلة")}
+   else{a.push(obj);saveFavs(a);toast("اتحفظت في المفضلة ✓")}
+  }
+ };
+}
+var tabs=[["gen","الأفكار"],["fav","المفضلة"],["about","الأداة"]];
+$("nav").innerHTML=tabs.map(function(t){return'<button data-t="'+t[0]+'">'+t[1]+'</button>'}).join("");
+function show(t){
+ tabs.forEach(function(x){$("s_"+x[0]).classList.toggle("on",x[0]===t)});
+ [].forEach.call($("nav").children,function(b){b.classList.toggle("on",b.dataset.t===t)});
+ if(t==="fav")renderFav();
+}
+$("nav").onclick=function(e){if(e.target.dataset.t)show(e.target.dataset.t)};
+$("dom").innerHTML=DOMAINS.map(function(d){return'<option value="'+d.id+'">'+esc(d.name)+'</option>'}).join("");
+$("aud").innerHTML=AUD.map(function(a){return'<option value="'+a[0]+'">'+esc(a[1])+'</option>'}).join("");
+$("fmt").innerHTML=FMT.map(function(f){return'<option value="'+f[0]+'">'+esc(f[1])+'</option>'}).join("");
+$("tone").innerHTML=TONE.map(function(t){return'<option value="'+t[0]+'">'+esc(t[1])+'</option>'}).join("");
+$("go").onclick=generate;
+$("more").onclick=generate;
+$("copyAll").onclick=function(){if(!BATCH.length){toast("اعمل أفكار الأول");return}copy(BATCH.map(ideaText).join("\n\n———\n\n"))};
+$("favWipe").onclick=function(){if(confirm("تمسح كل الأفكار المحفوظة؟")){saveFavs([]);renderFav();toast("اتمسحت")}};
+bindCards($("out"),false);bindCards($("favOut"),true);
+show("gen");generate();
+
+</script>
+</body></html>
